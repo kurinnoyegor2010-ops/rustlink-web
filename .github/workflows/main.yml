@@ -1,0 +1,955 @@
+name: RustLink Web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Подготовка сайта
+        run: |
+          mkdir -p site
+
+          cat > site/index.html <<'EOF'
+          <!DOCTYPE html>
+          <html lang="ru">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport"
+              content="width=device-width, initial-scale=1">
+            <meta name="theme-color" content="#101113">
+            <meta name="description"
+              content="RustLink — приложение-компаньон для Rust">
+            <title>RustLink</title>
+            <link rel="manifest" href="./manifest.json">
+            <link rel="icon" href="./icon-192.png">
+
+            <style>
+              * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+              }
+
+              :root {
+                --bg: #0e0f11;
+                --panel: #151619;
+                --card: #1b1d21;
+                --border: #282b30;
+                --text: #f2f3f5;
+                --muted: #9296a0;
+                --accent: #eb7042;
+              }
+
+              body {
+                background: var(--bg);
+                color: var(--text);
+                font-family: "Segoe UI", sans-serif;
+                display: flex;
+                height: 100dvh;
+                overflow: hidden;
+              }
+
+              button {
+                font: inherit;
+                cursor: pointer;
+                border: none;
+                transition: .2s;
+              }
+
+              aside {
+                width: 245px;
+                background: var(--panel);
+                border-right: 1px solid var(--border);
+                display: flex;
+                flex-direction: column;
+                padding: 22px 14px;
+                flex-shrink: 0;
+                overflow-y: auto;
+              }
+
+              .brand {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 5px 10px 27px;
+                font-size: 23px;
+                font-weight: 700;
+                letter-spacing: -1px;
+              }
+
+              .logo {
+                width: 38px;
+                height: 38px;
+                background: var(--accent);
+                border-radius: 11px;
+                display: grid;
+                place-items: center;
+                color: white;
+                font-weight: 800;
+              }
+
+              .orange {
+                color: var(--accent);
+              }
+
+              .server {
+                padding: 16px;
+                border-radius: 13px;
+                background: var(--card);
+                border: 1px solid var(--border);
+                margin-bottom: 26px;
+              }
+
+              .label {
+                font-size: 10px;
+                color: var(--muted);
+                letter-spacing: 1.4px;
+                margin-bottom: 12px;
+              }
+
+              .server-name {
+                font-size: 14px;
+                font-weight: 600;
+                margin-bottom: 7px;
+              }
+
+              .small {
+                color: var(--muted);
+                font-size: 12px;
+              }
+
+              .nav-label {
+                margin-left: 13px;
+              }
+
+              nav button, .settings-button {
+                display: flex;
+                align-items: center;
+                gap: 13px;
+                width: 100%;
+                background: transparent;
+                color: #a5a9b2;
+                padding: 13px;
+                border-radius: 10px;
+                font-size: 14px;
+                margin-bottom: 5px;
+                text-align: left;
+              }
+
+              nav button:hover, .settings-button:hover {
+                background: #23252a;
+                color: white;
+              }
+
+              button.active {
+                background: #36241e;
+                color: #ff9368;
+              }
+
+              .symbol {
+                font-size: 20px;
+                width: 23px;
+                text-align: center;
+              }
+
+              .bottom {
+                margin-top: auto;
+                padding-top: 15px;
+              }
+
+              .version {
+                margin-top: 15px;
+                padding: 15px 12px 0;
+                border-top: 1px solid var(--border);
+                display: flex;
+                justify-content: space-between;
+                font-size: 11px;
+                color: var(--muted);
+              }
+
+              main {
+                flex: 1;
+                min-width: 0;
+                padding: 28px 32px 20px;
+                display: flex;
+                flex-direction: column;
+                overflow: auto;
+              }
+
+              header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 15px;
+                margin-bottom: 28px;
+              }
+
+              h1 {
+                font-size: 27px;
+                font-weight: 600;
+                letter-spacing: -.6px;
+              }
+
+              .status {
+                background: var(--panel);
+                border: 1px solid var(--border);
+                border-radius: 22px;
+                padding: 9px 15px;
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                color: var(--muted);
+                font-size: 12px;
+              }
+
+              .dot {
+                width: 7px;
+                height: 7px;
+                background: #e05c52;
+                border-radius: 50%;
+              }
+
+              #content {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+              }
+
+              .empty {
+                position: relative;
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                min-height: 330px;
+                border: 1px solid var(--border);
+                border-radius: 18px;
+                overflow: hidden;
+                background-color: #121416;
+                text-align: center;
+                padding: 30px;
+                animation: appear .25s ease;
+              }
+
+              .map-bg {
+                background-image:
+                  linear-gradient(#ffffff05 1px, transparent 1px),
+                  linear-gradient(90deg,#ffffff05 1px,transparent 1px);
+                background-size: 55px 55px;
+              }
+
+              .big-icon {
+                width: 80px;
+                height: 80px;
+                display: grid;
+                place-items: center;
+                font-size: 38px;
+                color: var(--accent);
+                border-radius: 24px;
+                background: #30221d;
+                margin-bottom: 24px;
+              }
+
+              h2 {
+                font-size: 23px;
+                font-weight: 600;
+                margin-bottom: 12px;
+              }
+
+              p {
+                color: var(--muted);
+                line-height: 1.65;
+                font-size: 14px;
+              }
+
+              .empty p {
+                max-width: 420px;
+              }
+
+              .badge {
+                margin-top: 20px;
+                font-size: 12px;
+                background: #30221d;
+                color: #e79a76;
+                padding: 9px 15px;
+                border-radius: 8px;
+              }
+
+              .info-row {
+                display: grid;
+                grid-template-columns: repeat(3,1fr);
+                gap: 15px;
+                margin-bottom: 18px;
+              }
+
+              .info {
+                padding: 19px;
+                background: var(--panel);
+                border-radius: 14px;
+                border: 1px solid var(--border);
+              }
+
+              .info strong {
+                display: block;
+                font-size: 21px;
+                margin-top: 8px;
+              }
+
+              .info span {
+                color: var(--muted);
+                font-size: 12px;
+              }
+
+              .setting {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                background: var(--panel);
+                border: 1px solid var(--border);
+                padding: 21px;
+                border-radius: 13px;
+                margin-bottom: 13px;
+                gap: 16px;
+              }
+
+              .setting h3 {
+                font-size: 15px;
+                font-weight: 600;
+                margin-bottom: 5px;
+              }
+
+              .setting p {
+                font-size: 13px;
+              }
+
+              .primary {
+                background: var(--accent);
+                color: white;
+                border-radius: 9px;
+                padding: 11px 19px;
+                font-weight: 600;
+                font-size: 13px;
+              }
+
+              .primary:hover {
+                background: #f58a5f;
+              }
+
+              input[type=checkbox] {
+                appearance: none;
+                width: 45px;
+                height: 25px;
+                border-radius: 20px;
+                background: #383b40;
+                position: relative;
+                cursor: pointer;
+                flex-shrink: 0;
+              }
+
+              input[type=checkbox]::after {
+                content: "";
+                width: 19px;
+                height: 19px;
+                border-radius: 50%;
+                background: white;
+                position: absolute;
+                top: 3px;
+                left: 3px;
+                transition: .2s;
+              }
+
+              input:checked {
+                background: var(--accent);
+              }
+
+              input:checked::after {
+                transform: translateX(20px);
+              }
+
+              footer {
+                display: flex;
+                justify-content: space-between;
+                font-size: 12px;
+                color: #767a83;
+                padding-top: 18px;
+              }
+
+              body.compact aside {
+                width: 205px;
+              }
+
+              body.compact nav button {
+                padding: 8px 12px;
+              }
+
+              @keyframes appear {
+                from {
+                  opacity: 0;
+                  transform: translateY(5px);
+                }
+                to {
+                  opacity: 1;
+                  transform: translateY(0);
+                }
+              }
+
+              @media(max-width: 760px) {
+                aside, body.compact aside {
+                  width: 70px;
+                  padding: 14px 8px;
+                }
+
+                aside .text, .server, .nav-label,
+                .version, .brand-name {
+                  display: none;
+                }
+
+                .brand {
+                  padding: 5px 6px 25px;
+                  justify-content: center;
+                }
+
+                nav button, .settings-button {
+                  justify-content: center;
+                }
+
+                main {
+                  padding: 18px 14px;
+                }
+
+                .info-row {
+                  grid-template-columns: 1fr;
+                  gap: 8px;
+                }
+
+                .info {
+                  padding: 12px;
+                }
+
+                .info strong {
+                  font-size: 16px;
+                }
+
+                .setting {
+                  flex-wrap: wrap;
+                }
+
+                h1 {
+                  font-size: 21px;
+                }
+
+                .status {
+                  font-size: 10px;
+                }
+
+                footer {
+                  font-size: 10px;
+                }
+              }
+            </style>
+          </head>
+          <body>
+            <aside>
+              <div class="brand">
+                <div class="logo">R</div>
+                <div class="brand-name">
+                  Rust<span class="orange">Link</span>
+                </div>
+              </div>
+
+              <div class="server">
+                <div class="label">ТЕКУЩИЙ СЕРВЕР</div>
+                <div class="server-name">Не подключён</div>
+                <div class="small">Ожидание сопряжения</div>
+              </div>
+
+              <div class="label nav-label">ОСНОВНОЕ</div>
+
+              <nav>
+                <button data-page="map" title="Карта">
+                  <span class="symbol">◇</span>
+                  <span class="text">Карта</span>
+                </button>
+
+                <button data-page="team" title="Команда">
+                  <span class="symbol">◎</span>
+                  <span class="text">Команда</span>
+                </button>
+
+                <button data-page="chat" title="Чат">
+                  <span class="symbol">□</span>
+                  <span class="text">Чат</span>
+                </button>
+
+                <button data-page="devices" title="Устройства">
+                  <span class="symbol">ϟ</span>
+                  <span class="text">Устройства</span>
+                </button>
+
+                <button data-page="shops" title="Магазины">
+                  <span class="symbol">▦</span>
+                  <span class="text">Магазины</span>
+                </button>
+
+                <button data-page="events" title="Уведомления">
+                  <span class="symbol">◉</span>
+                  <span class="text">Уведомления</span>
+                </button>
+              </nav>
+
+              <div class="bottom">
+                <button class="settings-button"
+                  data-page="settings" title="Настройки">
+                  <span class="symbol">⚙</span>
+                  <span class="text">Настройки</span>
+                </button>
+
+                <div class="version">
+                  <span>RustLink Web</span>
+                  <span>v0.1.0</span>
+                </div>
+              </div>
+            </aside>
+
+            <main>
+              <header>
+                <h1 id="title">Карта</h1>
+                <div class="status">
+                  <div class="dot"></div>
+                  Нет подключения
+                </div>
+              </header>
+
+              <div id="content"></div>
+
+              <footer>
+                <span>RustLink Companion</span>
+                <span id="clock"></span>
+              </footer>
+            </main>
+
+            <script>
+              const content = document.getElementById("content");
+              const title = document.getElementById("title");
+
+              let installPrompt = null;
+
+              const pages = {
+                map: {
+                  title: "Карта",
+                  icon: "◇",
+                  heading: "Карта сервера",
+                  description:
+                    "После подключения здесь появится игровая карта, позиции команды и доступные маркеры."
+                },
+                team: {
+                  title: "Команда",
+                  icon: "◎",
+                  heading: "Участники команды",
+                  description:
+                    "Здесь будут отображаться участники вашей команды и их доступные статусы."
+                },
+                chat: {
+                  title: "Чат",
+                  icon: "□",
+                  heading: "Командный чат",
+                  description:
+                    "Получение и отправка сообщений в игровой чат команды."
+                },
+                devices: {
+                  title: "Устройства",
+                  icon: "ϟ",
+                  heading: "Умные устройства",
+                  description:
+                    "Управление Smart Switch, Smart Alarm и Storage Monitor."
+                },
+                shops: {
+                  title: "Магазины",
+                  icon: "▦",
+                  heading: "Торговые автоматы",
+                  description:
+                    "Поиск предметов и просмотр предложений торговых автоматов."
+                },
+                events: {
+                  title: "Уведомления",
+                  icon: "◉",
+                  heading: "Уведомлений пока нет",
+                  description:
+                    "Здесь будет сохраняться история поступивших уведомлений."
+                }
+              };
+
+              function updateClock() {
+                document.getElementById("clock").textContent =
+                  "Местное время: " +
+                  new Date().toLocaleTimeString("ru-RU", {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                  });
+              }
+
+              updateClock();
+              setInterval(updateClock, 1000);
+
+              function openPage(page) {
+                document.querySelectorAll("[data-page]")
+                  .forEach(button => {
+                    button.classList.toggle(
+                      "active", button.dataset.page === page
+                    );
+                  });
+
+                if (page === "settings") {
+                  showSettings();
+                  return;
+                }
+
+                const data = pages[page];
+                if (!data) return;
+
+                title.textContent = data.title;
+
+                const stats = page === "map" ? `
+                  <div class="info-row">
+                    <div class="info">
+                      <span>Игроки на сервере</span>
+                      <strong>— / —</strong>
+                    </div>
+                    <div class="info">
+                      <span>Игровое время</span>
+                      <strong>— : —</strong>
+                    </div>
+                    <div class="info">
+                      <span>Команда онлайн</span>
+                      <strong>— / —</strong>
+                    </div>
+                  </div>
+                ` : "";
+
+                content.innerHTML = stats + `
+                  <section class="empty ${page === "map" ? "map-bg" : ""}">
+                    <div class="big-icon">${data.icon}</div>
+                    <h2>${data.heading}</h2>
+                    <p>${data.description}</p>
+                    <div class="badge">
+                      Подключение Rust+ в разработке
+                    </div>
+                  </section>
+                `;
+              }
+
+              async function installApp() {
+                if (installPrompt) {
+                  await installPrompt.prompt();
+                  await installPrompt.userChoice;
+                  installPrompt = null;
+                } else {
+                  alert(
+                    "Откройте меню Chrome ⋮ и найдите пункт установки сайта как приложения. Если приложение уже установлено, используйте его ярлык."
+                  );
+                }
+              }
+
+              async function testNotification() {
+                if (!("Notification" in window)) {
+                  alert("Этот браузер не поддерживает уведомления.");
+                  return;
+                }
+
+                let permission = Notification.permission;
+
+                if (permission === "default") {
+                  permission =
+                    await Notification.requestPermission();
+                }
+
+                if (permission !== "granted") {
+                  alert("Уведомления не разрешены в браузере.");
+                  return;
+                }
+
+                try {
+                  if ("serviceWorker" in navigator) {
+                    const registration =
+                      await navigator.serviceWorker.getRegistration();
+
+                    if (registration && registration.active) {
+                      await registration.showNotification(
+                        "RustLink",
+                        {
+                          body: "Тестовое уведомление. Всё работает!",
+                          icon: "./icon-192.png"
+                        }
+                      );
+                      return;
+                    }
+                  }
+
+                  new Notification("RustLink", {
+                    body: "Тестовое уведомление. Всё работает!"
+                  });
+                } catch {
+                  alert("Не удалось отправить уведомление.");
+                }
+              }
+
+              function showSettings() {
+                title.textContent = "Настройки";
+
+                content.innerHTML = `
+                  <section class="setting">
+                    <div>
+                      <h3>Установка приложения</h3>
+                      <p>Открывайте RustLink в отдельном окне.</p>
+                    </div>
+                    <button id="install" class="primary">
+                      Установить
+                    </button>
+                  </section>
+
+                  <section class="setting">
+                    <div>
+                      <h3>Уведомления Windows</h3>
+                      <p>Проверить получение тестового уведомления.</p>
+                    </div>
+                    <button id="notify" class="primary">
+                      Проверить
+                    </button>
+                  </section>
+
+                  <section class="setting">
+                    <div>
+                      <h3>Компактный режим</h3>
+                      <p>Уменьшить размер бокового меню.</p>
+                    </div>
+                    <input id="compact" type="checkbox">
+                  </section>
+
+                  <section class="setting">
+                    <div>
+                      <h3>Язык приложения</h3>
+                      <p>Русский</p>
+                    </div>
+                    <span class="small">RU</span>
+                  </section>
+
+                  <section class="setting">
+                    <div>
+                      <h3>О приложении</h3>
+                      <p>RustLink Web — неофициальный компаньон Rust.</p>
+                      <p>Первая версия интерфейса без подключения к серверу.</p>
+                    </div>
+                    <span class="small">0.1.0</span>
+                  </section>
+                `;
+
+                document.getElementById("install").onclick = installApp;
+                document.getElementById("notify").onclick = testNotification;
+
+                const compact = document.getElementById("compact");
+                compact.checked =
+                  localStorage.getItem("compact") === "true";
+
+                compact.onchange = () => {
+                  localStorage.setItem("compact", compact.checked);
+                  document.body.classList.toggle(
+                    "compact", compact.checked
+                  );
+                };
+              }
+
+              window.addEventListener("beforeinstallprompt", event => {
+                event.preventDefault();
+                installPrompt = event;
+              });
+
+              document.querySelectorAll("[data-page]")
+                .forEach(button => {
+                  button.onclick = () =>
+                    openPage(button.dataset.page);
+                });
+
+              document.body.classList.toggle(
+                "compact",
+                localStorage.getItem("compact") === "true"
+              );
+
+              if ("serviceWorker" in navigator) {
+                navigator.serviceWorker.register("./sw.js")
+                  .catch(error => console.error(error));
+              }
+
+              openPage("map");
+            </script>
+          </body>
+          </html>
+          EOF
+
+          cat > site/manifest.json <<'EOF'
+          {
+            "name": "RustLink Companion",
+            "short_name": "RustLink",
+            "description": "Компаньон Rust для компьютера",
+            "lang": "ru",
+            "start_url": "./",
+            "scope": "./",
+            "display": "standalone",
+            "background_color": "#0e0f11",
+            "theme_color": "#101113",
+            "icons": [
+              {
+                "src": "./icon-192.png",
+                "sizes": "192x192",
+                "type": "image/png"
+              },
+              {
+                "src": "./icon-512.png",
+                "sizes": "512x512",
+                "type": "image/png"
+              }
+            ]
+          }
+          EOF
+
+          cat > site/sw.js <<'EOF'
+          const CACHE = "rustlink-web-v1";
+
+          const files = [
+            "./",
+            "./index.html",
+            "./manifest.json",
+            "./icon-192.png",
+            "./icon-512.png"
+          ];
+
+          self.addEventListener("install", event => {
+            event.waitUntil(
+              caches.open(CACHE)
+                .then(cache => cache.addAll(files))
+                .then(() => self.skipWaiting())
+            );
+          });
+
+          self.addEventListener("activate", event => {
+            event.waitUntil(
+              caches.keys().then(keys =>
+                Promise.all(
+                  keys.filter(key =>
+                    key.startsWith("rustlink-web-") &&
+                    key !== CACHE
+                  ).map(key => caches.delete(key))
+                )
+              ).then(() => self.clients.claim())
+            );
+          });
+
+          self.addEventListener("fetch", event => {
+            if (event.request.method !== "GET") return;
+
+            const url = new URL(event.request.url);
+
+            if (!url.href.startsWith(self.registration.scope)) {
+              return;
+            }
+
+            event.respondWith(
+              fetch(event.request).catch(async () => {
+                const cached = await caches.match(event.request);
+                if (cached) return cached;
+
+                if (event.request.mode === "navigate") {
+                  return caches.match("./index.html");
+                }
+
+                return Response.error();
+              })
+            );
+          });
+
+          self.addEventListener("notificationclick", event => {
+            event.notification.close();
+
+            event.waitUntil(
+              self.clients.openWindow(self.registration.scope)
+            );
+          });
+          EOF
+
+      - name: Создание иконки RustLink
+        run: |
+          python3 - <<'PY'
+          import struct
+          import zlib
+
+          def chunk(name, data):
+              return (
+                  struct.pack(">I", len(data)) +
+                  name + data +
+                  struct.pack(">I", zlib.crc32(name + data))
+              )
+
+          for size in (192, 512):
+              raw = bytearray()
+
+              for y in range(size):
+                  raw.append(0)
+                  for x in range(size):
+                      a = x / size
+                      b = y / size
+
+                      letter = (
+                          (0.27 < a < 0.37 and 0.2 < b < 0.8)
+                          or (0.27 < a < 0.63 and 0.2 < b < 0.30)
+                          or (0.27 < a < 0.63 and 0.45 < b < 0.55)
+                          or (0.60 < a < 0.70 and 0.25 < b < 0.50)
+                          or (
+                              0.49 < b < 0.80 and
+                              abs(a - (0.475 + (b - 0.49) * 0.76)) < 0.055
+                          )
+                      )
+
+                      color = (255,255,255) if letter else (235,112,66)
+                      raw.extend(color)
+
+              png = (
+                  b"\x89PNG\r\n\x1a\n" +
+                  chunk(b"IHDR", struct.pack(
+                      ">IIBBBBB",size,size,8,2,0,0,0
+                  )) +
+                  chunk(b"IDAT",zlib.compress(bytes(raw))) +
+                  chunk(b"IEND",b"")
+              )
+
+              with open(f"site/icon-{size}.png","wb") as f:
+                  f.write(png)
+          PY
+
+      - name: Настройка GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Подготовка к публикации
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Публикация RustLink
+        id: deployment
+        uses: actions/deploy-pages@v4
