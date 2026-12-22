@@ -444,12 +444,6 @@ jobs:
                 width: 100%;
                 max-width: 440px;
                 box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-                animation: popModal 0.2s ease-out;
-              }
-
-              @keyframes popModal {
-                from { opacity: 0; transform: scale(0.95); }
-                to { opacity: 1; transform: scale(1); }
               }
 
               .modal-header {
@@ -961,7 +955,7 @@ jobs:
                   <input type="hidden" id="modalDevId">
                   <div class="form-group">
                     <label>Название устройства</label>
-                    <input type="text" class="input-styled" id="modalDevName" placeholder="Например: Турели двор, Свет, ПВО" autofocus>
+                    <input type="text" class="input-styled" id="modalDevName" placeholder="Например: Турели двор, Свет, ПВО">
                   </div>
                   <div class="form-group">
                     <label>Тип устройства</label>
@@ -984,7 +978,7 @@ jobs:
             </div>
 
             <script>
-              /* AUDIO ENGINE (Web Audio API - No external audio files needed) */
+              /* AUDIO ENGINE */
               const AudioEngine = {
                 ctx: null,
                 init() {
@@ -1040,13 +1034,14 @@ jobs:
                 const target = document.getElementById('tab-' + tabId);
                 if (target) target.classList.add('active');
                 if (btn) btn.classList.add('active');
-                if (tabId === 'map') renderProceduralMap();
+                if (tabId === 'map') {
+                  setTimeout(renderProceduralMap, 50);
+                }
               }
 
               /* DEVICE MANAGEMENT SYSTEM */
               const DEFAULT_DEVICES = [
-                { id: 'dev-1', name: 'Турели', type: 'switch', active: true, entityId: '7482910' },
-                { id: 'dev-2', name: 'Сигнализация рейда', type: 'alarm', active: false, entityId: '3920194' }
+                { id: 'dev-1', name: 'Турели', type: 'switch', active: true, entityId: '7482910' }
               ];
 
               let userDevices = [];
@@ -1079,7 +1074,7 @@ jobs:
                       <div style="font-size: 32px; margin-bottom: 8px;">🔌</div>
                       <h4 style="margin-bottom: 6px;">Нет подключенных устройств</h4>
                       <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
-                        Нажмите кнопку ниже, чтобы добавить свой первый выключатель турелей или сигнализацию
+                        Нажмите кнопку ниже, чтобы добавить свой выключатель турелей
                       </p>
                       <button class="btn-primary" onclick="openAddDeviceModal()">+ Добавить выключатель</button>
                     </div>
@@ -1172,7 +1167,6 @@ jobs:
                 document.getElementById('modalDevType').value = 'switch';
                 document.getElementById('modalDevEntityId').value = '';
                 document.getElementById('deviceModal').classList.remove('hidden');
-                document.getElementById('modalDevName').focus();
               }
 
               function openEditDeviceModal(id) {
@@ -1197,7 +1191,6 @@ jobs:
                 const entityId = document.getElementById('modalDevEntityId').value.trim();
 
                 if (id) {
-                  // Edit existing
                   const dev = userDevices.find(d => d.id === id);
                   if (dev) {
                     dev.name = name;
@@ -1205,7 +1198,6 @@ jobs:
                     dev.entityId = entityId;
                   }
                 } else {
-                  // Add new
                   userDevices.push({
                     id: 'dev-' + Date.now(),
                     name: name,
@@ -1226,14 +1218,20 @@ jobs:
                 renderDeviceList();
               }
 
-              /* MAP CANVAS RENDERER */
+              /* CRASH-PROOF MAP CANVAS RENDERER */
               function renderProceduralMap() {
                 const canvas = document.getElementById('mapCanvas');
-                if (!canvas) return;
-                const ctx = canvas.getContext('2d');
-                canvas.width = canvas.parentElement.clientWidth;
-                canvas.height = canvas.parentElement.clientHeight;
+                if (!canvas || !canvas.parentElement) return;
 
+                // Protect against 0x0 hidden dimension freezes
+                const pW = canvas.parentElement.clientWidth;
+                const pH = canvas.parentElement.clientHeight;
+                if (!pW || !pH || pW < 50 || pH < 50) return;
+
+                canvas.width = pW;
+                canvas.height = pH;
+
+                const ctx = canvas.getContext('2d');
                 const w = canvas.width;
                 const h = canvas.height;
 
@@ -1241,8 +1239,10 @@ jobs:
                 ctx.fillStyle = '#0a1622';
                 ctx.fillRect(0, 0, w, h);
 
-                // Island gradient (Biomes: Snow, Forest, Desert)
+                // Island
                 const islandR = Math.min(w, h) * 0.42;
+                if (islandR <= 10) return;
+
                 const cx = w / 2;
                 const cy = h / 2;
 
@@ -1256,13 +1256,11 @@ jobs:
                 ctx.arc(cx, cy, islandR, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Grid lines & labels
+                // Safe Grid lines (strictly guarded against step 0)
+                const cellSize = Math.max(30, Math.floor(islandR / 4));
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
                 ctx.lineWidth = 1;
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
-                ctx.font = '10px monospace';
 
-                const cellSize = islandR / 4;
                 for (let x = cx - islandR; x <= cx + islandR; x += cellSize) {
                   ctx.beginPath();
                   ctx.moveTo(x, cy - islandR);
@@ -1401,11 +1399,15 @@ jobs:
                 });
               }
 
-              /* INITIALIZATION */
+              /* INITIALIZATION (FAST & SAFE) */
               window.addEventListener('load', () => {
                 loadDevices();
-                renderProceduralMap();
-                window.addEventListener('resize', renderProceduralMap);
+                window.addEventListener('resize', () => {
+                  const mapTab = document.getElementById('tab-map');
+                  if (mapTab && mapTab.classList.contains('active')) {
+                    renderProceduralMap();
+                  }
+                });
               });
             </script>
           </body>
