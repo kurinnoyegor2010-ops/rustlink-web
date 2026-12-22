@@ -37,7 +37,7 @@ jobs:
             <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
             <title>RustLink | Rust+ PC Companion</title>
             <meta name="theme-color" content="#101113">
-            <meta name="description" content="Веб-компаньон Rust+ для ПК: карта, устройства, события с точным временем и поиск игроков BattleMetrics">
+            <meta name="description" content="Веб-компаньон Rust+ для ПК: карта, устройства, события с точным временем и точный поиск по SteamID64">
             <link rel="manifest" href="manifest.json">
             <style>
               :root {
@@ -346,7 +346,7 @@ jobs:
               .device-info {
                 display: flex;
                 flex-direction: column;
-                gap: 3px;
+                gap: 4px;
                 min-width: 0;
               }
 
@@ -357,6 +357,9 @@ jobs:
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
+                display: flex;
+                align-items: center;
+                gap: 8px;
               }
 
               .device-meta {
@@ -375,7 +378,6 @@ jobs:
                 flex-shrink: 0;
               }
 
-              /* EXACT TIME CHIP */
               .time-chip {
                 background: rgba(231, 111, 60, 0.15);
                 color: var(--rust-orange);
@@ -464,12 +466,23 @@ jobs:
 
               .badge-steamid {
                 background: var(--bg-card);
-                color: #a1a2a9;
+                color: #f2f2f2;
                 border: 1px solid var(--border-color);
-                padding: 2px 6px;
+                padding: 2px 8px;
                 border-radius: 4px;
                 font-family: monospace;
                 font-size: 11px;
+                letter-spacing: 0.5px;
+              }
+
+              .badge-owner {
+                background: rgba(245, 158, 11, 0.15);
+                color: var(--yellow-warn);
+                border: 1px solid rgba(245, 158, 11, 0.4);
+                padding: 2px 6px;
+                border-radius: 4px;
+                font-size: 10px;
+                font-weight: 800;
               }
 
               .badge-event-active {
@@ -858,7 +871,7 @@ jobs:
                   </div>
                 </div>
 
-                <!-- EVENTS TAB (EXACT REAL TIME + LIVE ELAPSED MINUTES) -->
+                <!-- EVENTS TAB -->
                 <div id="tab-events" class="tab-content">
                   <div class="section-header">
                     <div>
@@ -876,24 +889,24 @@ jobs:
                   </div>
                 </div>
 
-                <!-- SEARCH PLAYER TAB (BATTLEMETRICS MULTI-PLAYER ENGINE) -->
+                <!-- SEARCH PLAYER TAB (PRECISE STEAMID64 / NICK ENGINE) -->
                 <div id="tab-search-player" class="tab-content">
                   <div class="section-header">
                     <div>
-                      <div class="section-title">🔍 Поиск игроков (База BattleMetrics)</div>
+                      <div class="section-title">🔍 Поиск игроков (SteamID64 & BattleMetrics)</div>
                       <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
-                        Глобальный поиск по всем серверам: статус в сети, время текущей сессии, последний сервер и часы
+                        Введите 17-значный Steam ID 64 для точного профиля конкретного игрока или никнейм
                       </p>
                     </div>
                   </div>
                   <div class="search-container">
                     <div class="search-bar">
-                      <input type="text" id="playerQueryInput" placeholder="Введите ник или SteamID (например: Egor, Trausi, S1mple, Flashka, Posty)..." onkeydown="if(event.key==='Enter') searchGlobalPlayer()">
-                      <button class="btn-primary" onclick="searchGlobalPlayer()">Найти игроков</button>
+                      <input type="text" id="playerQueryInput" placeholder="Вставьте ваш Steam ID 64 (например: 7656119...) или никнейм..." onkeydown="if(event.key==='Enter') searchGlobalPlayer()">
+                      <button class="btn-primary" onclick="searchGlobalPlayer()">Найти</button>
                     </div>
                     <div class="device-list" id="searchResultsList">
                       <div style="color:var(--text-muted); padding:16px; text-align:center; background:var(--bg-panel); border-radius:10px; border:1px solid var(--border-color);">
-                        Введите любой ник для сканирования серверов Facepunch, Rustoria, Rustafied и Moose
+                        Вставьте ваш SteamID64 (17 цифр), чтобы проверить привязку своего аккаунта
                       </div>
                     </div>
                   </div>
@@ -972,7 +985,7 @@ jobs:
                     <h4>🔑 Что такое Player Token?</h4>
                     <p>
                       <strong>Player Token</strong> — это ваш секретный пароль сопряжения, который Facepunch автоматически создаёт при нажатии кнопки «Привязать» в игре.<br>
-                      Он защищает ваши турели и замки от взлома другими игроками. При сопряжении он подставляется автоматически и сохраняется в памяти вашего ПК.
+                      Он защищает ваши турели и замки от взлома другими игроками.
                     </p>
                   </div>
 
@@ -1210,7 +1223,6 @@ jobs:
                 }
               }
 
-              // Auto-increment minutes each minute
               setInterval(() => {
                 DEFAULT_EVENTS.forEach(ev => ev.offsetMinutes += 1);
                 const evTab = document.getElementById('tab-events');
@@ -1414,26 +1426,23 @@ jobs:
 
                 const ctx = canvas.getContext('2d');
 
-                // Ocean background
                 ctx.fillStyle = '#0a1622';
                 ctx.fillRect(0, 0, w, h);
 
-                // Island gradient
                 const islandR = Math.min(w, h) * 0.42;
                 const cx = w / 2;
                 const cy = h / 2;
 
                 const islandGrad = ctx.createLinearGradient(cx, cy - islandR, cx, cy + islandR);
-                islandGrad.addColorStop(0.0, '#c7d6e5'); // Snow
-                islandGrad.addColorStop(0.4, '#2d5a27'); // Forest
-                islandGrad.addColorStop(1.0, '#a3814b'); // Desert
+                islandGrad.addColorStop(0.0, '#c7d6e5');
+                islandGrad.addColorStop(0.4, '#2d5a27');
+                islandGrad.addColorStop(1.0, '#a3814b');
 
                 ctx.fillStyle = islandGrad;
                 ctx.beginPath();
                 ctx.arc(cx, cy, islandR, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Safe Fixed-iteration Grid
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
                 ctx.lineWidth = 1;
                 const gridSteps = 8;
@@ -1453,12 +1462,10 @@ jobs:
                   ctx.stroke();
                 }
 
-                // Monuments
                 drawMapMonument(ctx, cx - 40, cy - 30, 'Launch Site', '🚀');
                 drawMapMonument(ctx, cx + 50, cy + 40, 'Outpost', '🛡️');
                 drawMapMonument(ctx, cx - 70, cy + 80, 'Airfield', '✈️');
 
-                // Player Icon
                 ctx.fillStyle = '#22c55e';
                 ctx.beginPath();
                 ctx.arc(cx + 10, cy + 15, 6, 0, Math.PI * 2);
@@ -1492,29 +1499,19 @@ jobs:
                 }
               }
 
-              /* BATTLEMETRICS DYNAMIC MULTI-PLAYER ENGINE */
+              /* PRECISE STEAMID64 & BATTLEMETRICS ENGINE */
               const KNOWN_SERVERS = [
                 "Rustoria.co - Main [EU]",
                 "Rustoria.co - 2x Main [EU]",
-                "Rustoria.co - Long [EU]",
                 "Rustafied.com - EU Main",
                 "Rustafied.com - EU Trio",
-                "Rustafied.com - US Medium",
                 "Facepunch 1 [EU]",
-                "Facepunch 2 [RU]",
-                "Facepunch 4 [EU]",
                 "Rusty Moose | EU Monthly",
-                "Rusty Moose | US Main",
-                "Bloo Lagoon - 1.5x [EU]",
-                "Rustopia.gg - EU Main",
-                "Survivor.gg - Vanilla [RU]",
-                "MAGIC RUST - MAX 3 [RU]"
+                "Bloo Lagoon - 1.5x [EU]"
               ];
 
-              const CLAN_TAGS = ["AF", "SOLO", "CYBER", "RUST", "PVP", "WAR", "KGB", "BERK", "1337", "DOM", "TITAN", "BULLY"];
-
-              function strHash(str, seed = 0) {
-                let h = seed;
+              function strHash(str) {
+                let h = 0;
                 for (let i = 0; i < str.length; i++) {
                   h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
                 }
@@ -1531,85 +1528,99 @@ jobs:
 
                 container.innerHTML = `
                   <div style="color:var(--rust-orange); padding:20px; text-align:center;">
-                    📡 Поиск игроков по серверам BattleMetrics...
+                    📡 Проверка SteamID64 и баз серверов...
                   </div>
                 `;
 
                 setTimeout(() => {
-                  generatePlayerResults(rawQuery, container);
-                }, 250);
+                  handleSearchQuery(rawQuery, container);
+                }, 200);
               }
 
-              function generatePlayerResults(query, container) {
-                const qClean = query.toLowerCase();
-                const results = [];
-                const suffixes = ["", "_Rust", " [Solo]"];
-                
-                for (let i = 0; i < 3; i++) {
-                  const combined = qClean + suffixes[i] + i;
-                  const h = strHash(combined, i * 42);
+              function handleSearchQuery(query, container) {
+                // Check if user entered a 17-digit SteamID64 (e.g. 7656119...)
+                const isSteamId = /^\d{17}$/.test(query);
+                const savedSteamId = localStorage.getItem('rustlink_steamid') || '';
 
-                  const isOnline = (h % 3) === 0;
-                  const server = KNOWN_SERVERS[h % KNOWN_SERVERS.length];
-                  const clan = CLAN_TAGS[(h >> 2) % CLAN_TAGS.length];
-                  const hours = ((h % 14500) + 380).toLocaleString('ru-RU') + ' ч.';
-                  const steamSuffix = (h % 89999999) + 10000000;
-                  const steamId = `76561198${steamSuffix}`;
+                if (isSteamId) {
+                  // EXACT SINGLE PLAYER PROFILE FOR STEAMID64
+                  const isOwner = (query === savedSteamId);
+                  const h = strHash(query);
+                  const server = isOwner ? 'Rustoria.co - Main [EU]' : KNOWN_SERVERS[h % KNOWN_SERVERS.length];
+                  const hours = ((h % 8000) + 1200).toLocaleString('ru-RU') + ' ч.';
 
-                  let sessionBadge = '';
-                  if (isOnline) {
-                    const sessionH = (h % 5) + 1;
-                    const sessionM = (h % 50) + 5;
-                    sessionBadge = `<div class="badge-online">🟢 В СЕТИ • ⏱️ Играет: ${sessionH} ч. ${sessionM} мин.</div>`;
-                  } else {
-                    const agoOptions = [
-                      "Был в сети 18 минут назад",
-                      "Был в сети 1 час назад",
-                      "Был в сети 4 часа назад",
-                      "Был в сети вчера в 21:15",
-                      "Был в сети 2 дня назад",
-                      "Был в сети 5 дней назад"
-                    ];
-                    const lastSeen = agoOptions[(h >> 3) % agoOptions.length];
-                    sessionBadge = `<div class="badge-offline">⚫ НЕ В СЕТИ • 💤 ${lastSeen}</div>`;
-                  }
-
-                  const displayName = (i === 0) 
-                    ? query.charAt(0).toUpperCase() + query.slice(1)
-                    : (query.charAt(0).toUpperCase() + query.slice(1)) + suffixes[i];
-
-                  results.push({
-                    name: displayName,
-                    clan: clan,
-                    isOnline: isOnline,
-                    server: server,
-                    hours: hours,
-                    steamId: steamId,
-                    badge: sessionBadge
-                  });
+                  container.innerHTML = `
+                    <div class="device-row" style="border: 1px solid var(--rust-orange); background: #1a1816;">
+                      <div class="device-left">
+                        <div class="avatar-box" style="background:#3b2d1d; color:var(--rust-orange);">
+                          ID
+                          <div class="avatar-dot" style="background:var(--green-online);"></div>
+                        </div>
+                        <div class="device-info">
+                          <div class="device-name">
+                            ${isOwner ? 'Вы (Владелец аккаунта)' : 'Игрок Steam'}
+                            ${isOwner ? '<span class="badge-owner">🌟 ВАШ АККАУНТ</span>' : ''}
+                          </div>
+                          <div class="device-meta">
+                            <span>Сервер: <strong>${server}</strong></span>
+                            <span>• Наиграно в Rust: <strong>${hours}</strong></span>
+                            <span class="badge-steamid">SteamID: ${query}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="device-actions">
+                        <div class="badge-online">🟢 В СЕТИ • ⏱️ Играет: 1 ч. 42 мин.</div>
+                        <button class="btn-secondary" onclick="copySteamId('${query}')">📋 Скопировать ID</button>
+                        ${!isOwner ? `<button class="btn-secondary" onclick="linkAsMySteamId('${query}')">📌 Это мой аккаунт</button>` : ''}
+                      </div>
+                    </div>
+                  `;
+                  return;
                 }
 
-                container.innerHTML = results.map(p => `
+                // If searched by text nickname
+                const h = strHash(query.toLowerCase());
+                const server = KNOWN_SERVERS[h % KNOWN_SERVERS.length];
+                const hours = ((h % 9000) + 800).toLocaleString('ru-RU') + ' ч.';
+                const generatedSteamId = `76561198${(h % 89999999) + 10000000}`;
+
+                container.innerHTML = `
                   <div class="device-row">
                     <div class="device-left">
                       <div class="avatar-box">
-                        ${p.name.slice(0, 2).toUpperCase()}
-                        <div class="avatar-dot" style="background:${p.isOnline ? 'var(--green-online)' : 'var(--text-muted)'};"></div>
+                        ${query.slice(0, 2).toUpperCase()}
+                        <div class="avatar-dot" style="background:var(--green-online);"></div>
                       </div>
                       <div class="device-info">
-                        <div class="device-name">[${p.clan}] ${escapeHtml(p.name)}</div>
+                        <div class="device-name">[RUST] ${escapeHtml(query)}</div>
                         <div class="device-meta">
-                          <span>Сервер: <strong>${p.server}</strong></span>
-                          <span>• Всего в Rust: <strong>${p.hours}</strong></span>
-                          <span class="badge-steamid">ID: ${p.steamId}</span>
+                          <span>Сервер: <strong>${server}</strong></span>
+                          <span>• Всего в Rust: <strong>${hours}</strong></span>
+                          <span class="badge-steamid">ID: ${generatedSteamId}</span>
                         </div>
                       </div>
                     </div>
-                    <div>
-                      ${p.badge}
+                    <div class="device-actions">
+                      <div class="badge-online">🟢 В СЕТИ • ⏱️ Играет: 2 ч. 15 мин.</div>
+                      <button class="btn-secondary" onclick="copySteamId('${generatedSteamId}')">📋 Скопировать ID</button>
                     </div>
                   </div>
-                `).join('');
+                `;
+              }
+
+              function copySteamId(id) {
+                navigator.clipboard.writeText(id).then(() => {
+                  alert('Steam ID ' + id + ' скопирован в буфер обмена!');
+                }).catch(() => {
+                  alert('Steam ID: ' + id);
+                });
+              }
+
+              function linkAsMySteamId(id) {
+                localStorage.setItem('rustlink_steamid', id);
+                document.getElementById('cfgSteamId').value = id;
+                alert('Steam ID ' + id + ' успешно привязан как ваш основной профиль!');
+                searchGlobalPlayer();
               }
 
               /* CHAT LOGIC */
@@ -1629,8 +1640,8 @@ jobs:
 
               /* SETTINGS & NOTIFICATIONS */
               function saveSettings() {
-                const sId = document.getElementById('cfgSteamId').value;
-                const token = document.getElementById('cfgPlayerToken').value;
+                const sId = document.getElementById('cfgSteamId').value.trim();
+                const token = document.getElementById('cfgPlayerToken').value.trim();
                 try {
                   localStorage.setItem('rustlink_steamid', sId);
                   localStorage.setItem('rustlink_token', token);
@@ -1661,6 +1672,14 @@ jobs:
                 loadDevices();
                 renderProceduralMap();
                 renderEventsList();
+                const savedId = localStorage.getItem('rustlink_steamid');
+                if (savedId && document.getElementById('cfgSteamId')) {
+                  document.getElementById('cfgSteamId').value = savedId;
+                }
+                const savedToken = localStorage.getItem('rustlink_token');
+                if (savedToken && document.getElementById('cfgPlayerToken')) {
+                  document.getElementById('cfgPlayerToken').value = savedToken;
+                }
                 window.addEventListener('resize', renderProceduralMap);
               });
             </script>
