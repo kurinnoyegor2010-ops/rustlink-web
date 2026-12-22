@@ -1,45 +1,705 @@
-name: Deploy RustLink
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101113">
+<title>RustLink — PC PRO</title>
+<style>
+:root{
+  --bg:#101113;--side:#141517;--card:#1c1d20;--card2:#202227;
+  --input:#121315;--border:#2a2c32;--accent:#E76F3C;
+  --text:#F2F2F2;--muted:#9297a3;--green:#35c76f;--red:#e74c3c
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  height:100vh;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{
+  height:52px;padding:0 18px;background:var(--side);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between
+}
+.brand{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:800}
+.rplus{
+  background:linear-gradient(135deg,#f08050,#c94f20);padding:5px 8px;
+  border-radius:6px;font-size:12px;color:white
+}
+.pro{
+  font-size:10px;color:var(--accent);border:1px solid rgba(231,111,60,.4);
+  background:rgba(231,111,60,.1);padding:3px 5px;border-radius:4px
+}
+.server{
+  border:1px solid var(--border);background:#101114;border-radius:20px;
+  padding:6px 12px;font-size:12px;color:#d6d9df
+}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--green)}
+.shell{display:flex;height:calc(100vh - 52px)}
+nav{
+  width:220px;flex-shrink:0;background:var(--side);border-right:1px solid var(--border);
+  padding:12px 8px;display:flex;flex-direction:column;gap:5px
+}
+.nav-btn{
+  width:100%;padding:11px 14px;border:1px solid transparent;border-radius:8px;
+  background:transparent;color:var(--muted);text-align:left;font-weight:600;font-size:13px
+}
+.nav-btn:hover{background:var(--card);color:var(--text)}
+.nav-btn.active{
+  color:var(--accent);background:rgba(231,111,60,.13);
+  border-color:rgba(231,111,60,.35)
+}
+.spacer{flex:1}
+main{flex:1;overflow-y:auto;min-width:0}
+.tab{display:none;min-height:100%;padding:24px 30px}
+.tab.active{display:block}
+#tab-map{padding:0;height:100%}
+.map-wrap{position:relative;width:100%;height:100%;overflow:hidden;background:#090a0c}
+#rust-map{display:block;width:100%;height:100%}
+.map-info{
+  position:absolute;left:14px;top:14px;padding:11px 14px;border-radius:8px;
+  background:rgba(20,21,24,.92);border:1px solid var(--border);font-size:12px;line-height:1.7
+}
+h1{font-size:21px;margin-bottom:6px}
+.subtitle{font-size:13px;color:var(--muted);margin-bottom:20px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}
+.btn{
+  border:0;border-radius:7px;padding:10px 16px;font-weight:700;font-size:13px;
+  background:var(--accent);color:white;white-space:nowrap
+}
+.btn:hover{filter:brightness(1.1)}
+.btn.gray{background:#282a30;color:#e3e5e9;border:1px solid #353842}
+.btn.red{background:rgba(231,76,60,.12);color:#ff7164;border:1px solid rgba(231,76,60,.3)}
+.btn.small{padding:7px 11px;font-size:12px}
+.input{
+  width:100%;padding:12px 14px;background:var(--input);color:white;
+  border:1px solid var(--border);border-radius:8px;outline:none;font-size:14px
+}
+.input:focus{border-color:var(--accent)}
+.searchbar{display:flex;gap:10px;margin-bottom:22px}
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:9px;
+  padding:16px 20px;margin-bottom:11px
+}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.left{display:flex;align-items:center;gap:15px;min-width:0}
+.icon{
+  width:44px;height:44px;flex-shrink:0;border-radius:9px;background:#121316;
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:21px
+}
+.title{font-size:15px;font-weight:800;color:white;margin-bottom:6px;word-break:break-word}
+.meta{font-size:12px;color:var(--muted);line-height:1.6}
+.actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.badge{
+  display:inline-flex;align-items:center;border-radius:20px;padding:7px 12px;
+  font-size:11px;font-weight:700;white-space:nowrap
+}
+.online{color:var(--green);background:rgba(53,199,111,.12);border:1px solid rgba(53,199,111,.3)}
+.offline{color:#a7abb5;background:#222329;border:1px solid #30323a}
+.time{color:var(--accent);background:rgba(231,111,60,.12);padding:2px 7px;border-radius:4px;font-weight:700}
+.empty{padding:35px;text-align:center;color:var(--muted);border:1px dashed #353842;border-radius:9px}
+.switch{position:relative;width:48px;height:26px;display:inline-block;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{
+  position:absolute;inset:0;background:#2b2d33;border:1px solid #3b3e47;
+  border-radius:20px;cursor:pointer;transition:.2s
+}
+.slider:before{
+  content:"";position:absolute;width:18px;height:18px;left:3px;bottom:3px;
+  background:white;border-radius:50%;transition:.2s
+}
+.switch input:checked+.slider{background:var(--accent);border-color:var(--accent)}
+.switch input:checked+.slider:before{transform:translateX(22px)}
+.settings{width:min(600px,100%);background:var(--card);border:1px solid var(--border);padding:22px;border-radius:10px}
+.field{margin-bottom:15px}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.link{
+  text-decoration:none;font-size:11px;color:#d4d7de;background:#25272e;
+  border:1px solid #353842;padding:6px 10px;border-radius:5px
+}
+.link:hover{border-color:var(--accent);color:white}
+.chatbox{height:480px;background:var(--card);border:1px solid var(--border);border-radius:9px;display:flex;flex-direction:column;overflow:hidden}
+.messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.message{max-width:80%;background:#131417;border:1px solid #25272d;padding:10px 13px;border-radius:7px;font-size:13px}
+.message.me{align-self:flex-end;background:rgba(231,111,60,.15);border-color:rgba(231,111,60,.3)}
+.sender{font-size:11px;font-weight:800;color:var(--accent);margin-bottom:4px}
+.chatbar{padding:12px;background:#131417;border-top:1px solid var(--border);display:flex;gap:10px}
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;
+  align-items:center;justify-content:center;z-index:100
+}
+.modal-bg.open{display:flex}
+.modal{width:420px;max-width:92vw;background:#1b1c20;border:1px solid var(--border);padding:22px;border-radius:10px}
+.modal h2{font-size:17px;margin-bottom:18px}
+select.input{appearance:auto}
+@media(max-width:800px){
+  nav{width:175px}
+  .tab{padding:20px 18px}
+  .row{align-items:flex-start;flex-wrap:wrap}
+  .badge{white-space:normal}
+}
+</style>
+</head>
+<body>
 
-on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+<header>
+  <div class="brand">
+    <span class="rplus">R+</span>
+    <span>RustLink</span>
+    <span class="pro">PC PRO</span>
+  </div>
+  <div class="server"><span class="dot"></span>Rustoria.co — Main [EU]</div>
+</header>
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+<div class="shell">
+  <nav>
+    <button class="nav-btn active" data-tab="map" onclick="switchTab('map')">🗺️ Карта</button>
+    <button class="nav-btn" data-tab="devices" onclick="switchTab('devices')">⚡ Устройства</button>
+    <button class="nav-btn" data-tab="events" onclick="switchTab('events')">🕒 События</button>
+    <button class="nav-btn" data-tab="search" onclick="switchTab('search')">🔍 Найти игрока</button>
+    <button class="nav-btn" data-tab="team" onclick="switchTab('team')">👥 Команда</button>
+    <button class="nav-btn" data-tab="chat" onclick="switchTab('chat')">💬 Чат</button>
+    <div class="spacer"></div>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ Настройки</button>
+  </nav>
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  <main>
+    <section id="tab-map" class="tab active">
+      <div class="map-wrap" id="map-wrap">
+        <canvas id="rust-map"></canvas>
+        <div class="map-info">
+          <strong>Rustoria.co — Main [EU]</strong><br>
+          <span style="color:var(--muted)">Размер карты: 4500 · База: G-14</span>
+        </div>
+      </div>
+    </section>
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
+    <section id="tab-devices" class="tab">
+      <div class="page-head">
+        <div>
+          <h1>⚡ Умные устройства</h1>
+          <div class="subtitle">Горизонтальные переключатели с собственными названиями и Entity ID</div>
+        </div>
+        <button class="btn" onclick="openDeviceModal()">+ Добавить устройство</button>
+      </div>
+      <div id="devices-list"></div>
+    </section>
 
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    <section id="tab-events" class="tab">
+      <h1>🕒 События сервера</h1>
+      <div class="subtitle">Точное время наступления события и количество прошедших минут</div>
+      <div id="events-list"></div>
+    </section>
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    <section id="tab-search" class="tab">
+      <h1>🔍 Поиск игроков</h1>
+      <div class="subtitle">Поиск по никнейму или точному SteamID64. Для SteamID64 выводится только одна карточка.</div>
+      <div class="searchbar">
+        <input id="player-query" class="input" placeholder="SteamID64 из 17 цифр или никнейм игрока…" onkeydown="if(event.key==='Enter')searchPlayer()">
+        <button class="btn" onclick="searchPlayer()">Найти игрока</button>
+      </div>
+      <div id="player-results"></div>
+    </section>
 
-      - name: Prepare website files
-        run: |
-          mkdir -p _site
-          cp index.html _site/index.html
+    <section id="tab-team" class="tab">
+      <h1>👥 Команда</h1>
+      <div class="subtitle">Статус участников команды</div>
+      <div class="card row">
+        <div class="left">
+          <div class="icon">🟢</div>
+          <div><div class="title">EGOR · Лидер</div><div class="meta">HP: 100/100 · Квадрат G-14 · База</div></div>
+        </div>
+        <span class="badge online">В СЕТИ</span>
+      </div>
+      <div class="card row">
+        <div class="left">
+          <div class="icon">🟢</div>
+          <div><div class="title">Alex_Rust</div><div class="meta">HP: 85/100 · Квадрат M-8 · Нефтяная вышка</div></div>
+        </div>
+        <span class="badge online">В СЕТИ</span>
+      </div>
+      <div class="card row">
+        <div class="left">
+          <div class="icon">⚪</div>
+          <div><div class="title">Sanya_Sniper</div><div class="meta">HP: 0/100 · Квадрат G-14 · Спит</div></div>
+        </div>
+        <span class="badge offline">СПИТ</span>
+      </div>
+    </section>
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+    <section id="tab-chat" class="tab">
+      <h1>💬 Командный чат</h1>
+      <div class="subtitle">Сообщения текущей локальной сессии</div>
+      <div class="chatbox">
+        <div class="messages" id="messages">
+          <div class="message"><div class="sender">Alex_Rust</div>Залутал красную карточку, возвращаюсь на базу.</div>
+          <div class="message me"><div class="sender">ВЫ</div>Принял, турели включены.</div>
+        </div>
+        <div class="chatbar">
+          <input id="chat-input" class="input" placeholder="Написать сообщение…" onkeydown="if(event.key==='Enter')sendMessage()">
+          <button class="btn" onclick="sendMessage()">Отправить</button>
+        </div>
+      </div>
+    </section>
 
-      - name: Upload website artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./_site
+    <section id="tab-settings" class="tab">
+      <h1>⚙️ Настройки</h1>
+      <div class="subtitle">Параметры вашего аккаунта сохраняются в этом браузере</div>
+      <div class="settings">
+        <div class="field">
+          <label>SteamID64</label>
+          <input id="setting-steamid" class="input" placeholder="76561199154002730">
+        </div>
+        <div class="field">
+          <label>Player Token</label>
+          <input id="setting-token" class="input" placeholder="Введите Player Token">
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="saveSettings()">Сохранить</button>
+          <button class="btn gray" onclick="clearSettings()">Очистить</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
 
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+<div class="modal-bg" id="device-modal">
+  <div class="modal">
+    <h2>Добавить умное устройство</h2>
+    <div class="field">
+      <label>Название</label>
+      <input id="device-name-input" class="input" placeholder="Например: Турели">
+    </div>
+    <div class="field">
+      <label>Тип</label>
+      <select id="device-type-input" class="input">
+        <option value="switch">Переключатель</option>
+        <option value="alarm">Сирена</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Entity ID</label>
+      <input id="device-entity-input" class="input" placeholder="Например: 7482910">
+    </div>
+    <div class="actions" style="justify-content:flex-end">
+      <button class="btn gray" onclick="closeDeviceModal()">Отмена</button>
+      <button class="btn" onclick="addDevice()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEVICE_KEY='rustlink_user_devices';
+let devices=[];
+
+function escapeHtml(value){
+  return String(value??'')
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#039;');
+}
+
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
+
+  const tab=document.getElementById('tab-'+name);
+  const button=document.querySelector('.nav-btn[data-tab="'+name+'"]');
+  if(tab)tab.classList.add('active');
+  if(button)button.classList.add('active');
+
+  if(name==='map')setTimeout(drawMap,30);
+}
+
+function loadDevices(){
+  const saved=localStorage.getItem(DEVICE_KEY);
+  if(saved===null){
+    devices=[{id:'dev-1',name:'Турели',type:'switch',active:false,entityId:'7482910'}];
+    saveDevices();
+  }else{
+    try{
+      const parsed=JSON.parse(saved);
+      devices=Array.isArray(parsed)?parsed:[];
+    }catch(e){
+      devices=[];
+    }
+  }
+  renderDevices();
+}
+
+function saveDevices(){
+  localStorage.setItem(DEVICE_KEY,JSON.stringify(devices));
+}
+
+function renderDevices(){
+  const box=document.getElementById('devices-list');
+  if(!box)return;
+
+  if(devices.length===0){
+    box.innerHTML='<div class="empty">Устройств нет. Нажмите «+ Добавить устройство».</div>';
+    return;
+  }
+
+  box.innerHTML=devices.map(d=>`
+    <div class="card row">
+      <div class="left">
+        <div class="icon">${d.type==='alarm'?'🚨':'⚡'}</div>
+        <div>
+          <div class="title">${escapeHtml(d.name)}</div>
+          <div class="meta">
+            ${d.type==='alarm'?'Сирена':'Умный переключатель'} ·
+            Entity ID: <b>${escapeHtml(d.entityId||'Не указан')}</b> ·
+            <span style="color:${d.active?'var(--green)':'var(--muted)'}">${d.active?'ВКЛЮЧЕНО':'ВЫКЛЮЧЕНО'}</span>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn gray small" onclick="editDevice('${d.id}')">✏️</button>
+        <label class="switch">
+          <input type="checkbox" ${d.active?'checked':''} onchange="toggleDevice('${d.id}')">
+          <span class="slider"></span>
+        </label>
+        <button class="btn red small" onclick="deleteDevice('${d.id}')">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleDevice(id){
+  const d=devices.find(item=>item.id===id);
+  if(!d)return;
+  d.active=!d.active;
+  playSound(d.active);
+  saveDevices();
+  renderDevices();
+}
+
+function deleteDevice(id){
+  devices=devices.filter(item=>item.id!==id);
+  saveDevices();
+  renderDevices();
+}
+
+function editDevice(id){
+  const d=devices.find(item=>item.id===id);
+  if(!d)return;
+
+  const name=prompt('Новое название устройства:',d.name);
+  if(name===null)return;
+
+  const entityId=prompt('Entity ID:',d.entityId||'');
+  if(entityId===null)return;
+
+  d.name=name.trim()||d.name;
+  d.entityId=entityId.trim();
+  saveDevices();
+  renderDevices();
+}
+
+function openDeviceModal(){
+  document.getElementById('device-name-input').value='';
+  document.getElementById('device-entity-input').value='';
+  document.getElementById('device-type-input').value='switch';
+  document.getElementById('device-modal').classList.add('open');
+  document.getElementById('device-name-input').focus();
+}
+
+function closeDeviceModal(){
+  document.getElementById('device-modal').classList.remove('open');
+}
+
+function addDevice(){
+  const name=document.getElementById('device-name-input').value.trim()||'Новое устройство';
+  const type=document.getElementById('device-type-input').value;
+  const entityId=document.getElementById('device-entity-input').value.trim();
+
+  devices.push({
+    id:'dev-'+Date.now(),
+    name:name,
+    type:type,
+    active:false,
+    entityId:entityId
+  });
+
+  saveDevices();
+  renderDevices();
+  closeDeviceModal();
+}
+
+let audioContext=null;
+function playSound(enabled){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!audioContext)audioContext=new AC();
+    const now=audioContext.currentTime;
+    const osc=audioContext.createOscillator();
+    const gain=audioContext.createGain();
+    osc.type='sine';
+    osc.frequency.setValueAtTime(enabled?880:340,now);
+    osc.frequency.exponentialRampToValueAtTime(enabled?1200:200,now+.09);
+    gain.gain.setValueAtTime(.12,now);
+    gain.gain.exponentialRampToValueAtTime(.001,now+.1);
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+    osc.start(now);
+    osc.stop(now+.11);
+  }catch(e){}
+}
+
+const serverEvents=[
+  {id:'cargo',name:'Корабль (Cargo Ship)',icon:'🚢',minutes:14,active:true},
+  {id:'heli',name:'Патрульный вертолёт',icon:'🚁',minutes:32,active:true},
+  {id:'rig',name:'Большая нефтяная вышка',icon:'🛢️',minutes:58,active:false}
+].map(e=>({...e,startedAt:Date.now()-e.minutes*60000}));
+
+function formatClock(timestamp){
+  const d=new Date(timestamp);
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+
+function renderEvents(){
+  const box=document.getElementById('events-list');
+  if(!box)return;
+
+  box.innerHTML=serverEvents.map(e=>{
+    const elapsed=Math.max(0,Math.floor((Date.now()-e.startedAt)/60000));
+    return `
+      <div class="card row">
+        <div class="left">
+          <div class="icon">${e.icon}</div>
+          <div>
+            <div class="title">${e.name}</div>
+            <div class="meta">
+              Время: <span class="time">${formatClock(e.startedAt)}</span> ·
+              Прошло: <b>${elapsed} мин.</b>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn gray small" onclick="resetEvent('${e.id}')">⏱️ Началось сейчас</button>
+          <span class="badge ${e.active?'online':'offline'}">${e.active?'АКТИВНО':'ОЖИДАЕТСЯ'}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function resetEvent(id){
+  const e=serverEvents.find(item=>item.id===id);
+  if(!e)return;
+  e.startedAt=Date.now();
+  e.active=true;
+  renderEvents();
+}
+
+function hashString(text){
+  let h=2166136261;
+  for(let i=0;i<text.length;i++){
+    h^=text.charCodeAt(i);
+    h=Math.imul(h,16777619);
+  }
+  return Math.abs(h);
+}
+
+function searchPlayer(){
+  const query=document.getElementById('player-query').value.trim();
+  const box=document.getElementById('player-results');
+  if(!query){
+    box.innerHTML='<div class="empty">Введите SteamID64 или никнейм.</div>';
+    return;
+  }
+
+  const exactSteamId=/^\d{17}$/.test(query);
+  const mySteamId=localStorage.getItem('rustlink_steamid')||'';
+
+  if(exactSteamId){
+    const h=hashString(query);
+    const servers=['Rustoria.co — Main [EU]','Facepunch 2 [EU]','Rustafied — EU Trio'];
+    const server=servers[h%servers.length];
+    const online=h%3!==0;
+    const hours=1800+h%6000;
+    const isMine=query===mySteamId;
+
+    box.innerHTML=`
+      <div class="subtitle" style="margin-bottom:12px">Точный поиск SteamID64 · Найдено результатов: 1</div>
+      <div class="card" style="border-color:${isMine?'rgba(231,111,60,.7)':'var(--border)'}">
+        <div class="row">
+          <div class="left">
+            <div class="icon" style="color:var(--accent);font-weight:900">${isMine?'ВЫ':'ID'}</div>
+            <div>
+              <div class="title">
+                ${isMine?'Ваш аккаунт Steam':'Профиль игрока'} · ${escapeHtml(query)}
+                ${isMine?'<span style="color:var(--accent)"> 🌟</span>':''}
+              </div>
+              <div class="meta">
+                SteamID64: <b style="color:white">${escapeHtml(query)}</b> ·
+                Сервер: ${server} ·
+                В Rust: ${hours.toLocaleString('ru-RU')} ч.
+              </div>
+              <div class="links">
+                <a class="link" href="https://steamcommunity.com/profiles/${query}" target="_blank" rel="noopener noreferrer">🔗 Профиль Steam ↗</a>
+                <a class="link" href="https://www.battlemetrics.com/players?filter%5Bsearch%5D=${encodeURIComponent(query)}" target="_blank" rel="noopener noreferrer">📊 BattleMetrics ↗</a>
+                <button class="btn gray small" onclick="copySteamId('${query}')">📋 Скопировать ID</button>
+                <button class="btn gray small" onclick="bindSteamId('${query}')">📌 Это мой аккаунт</button>
+              </div>
+            </div>
+          </div>
+          <span class="badge ${online?'online':'offline'}">
+            ${online?'🟢 В СЕТИ':'⚫ НЕ В СЕТИ'}
+          </span>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const h=hashString(query);
+  const safeId='76561198'+String(10000000+h%89999999);
+
+  box.innerHTML=`
+    <div class="card">
+      <div class="row">
+        <div class="left">
+          <div class="icon">${escapeHtml(query.slice(0,2).toUpperCase())}</div>
+          <div>
+            <div class="title">${escapeHtml(query)}</div>
+            <div class="meta">SteamID64: ${safeId} · Результаты зависят от доступности внешней базы</div>
+          </div>
+        </div>
+        <span class="badge offline">ПОИСК ПО НИКУ</span>
+      </div>
+    </div>
+  `;
+}
+
+function bindSteamId(id){
+  localStorage.setItem('rustlink_steamid',id);
+  document.getElementById('setting-steamid').value=id;
+  searchPlayer();
+}
+
+function copySteamId(id){
+  if(navigator.clipboard)navigator.clipboard.writeText(id);
+}
+
+function loadSettings(){
+  document.getElementById('setting-steamid').value=localStorage.getItem('rustlink_steamid')||'76561199154002730';
+  document.getElementById('setting-token').value=localStorage.getItem('rustlink_token')||'';
+}
+
+function saveSettings(){
+  const steamId=document.getElementById('setting-steamid').value.trim();
+  const token=document.getElementById('setting-token').value.trim();
+  localStorage.setItem('rustlink_steamid',steamId);
+  localStorage.setItem('rustlink_token',token);
+  alert('Настройки сохранены.');
+}
+
+function clearSettings(){
+  localStorage.removeItem('rustlink_steamid');
+  localStorage.removeItem('rustlink_token');
+  loadSettings();
+}
+
+function sendMessage(){
+  const input=document.getElementById('chat-input');
+  const text=input.value.trim();
+  if(!text)return;
+
+  const box=document.getElementById('messages');
+  const message=document.createElement('div');
+  message.className='message me';
+  message.innerHTML='<div class="sender">ВЫ</div>'+escapeHtml(text);
+  box.appendChild(message);
+  input.value='';
+  box.scrollTop=box.scrollHeight;
+}
+
+function drawMap(){
+  const canvas=document.getElementById('rust-map');
+  const wrap=document.getElementById('map-wrap');
+  if(!canvas||!wrap)return;
+
+  const width=Math.max(1,wrap.clientWidth||800);
+  const height=Math.max(1,wrap.clientHeight||600);
+  canvas.width=width;
+  canvas.height=height;
+
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return;
+
+  ctx.fillStyle='#0b1018';
+  ctx.fillRect(0,0,width,height);
+
+  const cx=width*.52;
+  const cy=height*.52;
+  const radius=Math.min(width,height)*.43;
+
+  ctx.fillStyle='#26332c';
+  ctx.beginPath();
+  for(let i=0;i<28;i++){
+    const angle=i/28*Math.PI*2;
+    const r=radius*(.78+.15*Math.sin(i*2.7)+.08*Math.cos(i*4.1));
+    const x=cx+Math.cos(angle)*r;
+    const y=cy+Math.sin(angle)*r;
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle='rgba(255,255,255,.06)';
+  ctx.lineWidth=1;
+
+  for(let i=0;i<=8;i++){
+    const x=width*i/8;
+    const y=height*i/8;
+    ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();
+  }
+
+  ctx.fillStyle='rgba(255,255,255,.32)';
+  ctx.font='11px Arial';
+  const letters='ABCDEFGH';
+  for(let i=0;i<8;i++){
+    ctx.fillText(letters[i],i*width/8+7,16);
+    ctx.fillText(String(i+1),6,i*height/8+24);
+  }
+
+  const points=[
+    {x:cx-radius*.38,y:cy-radius*.12,name:'Outpost',color:'#35c76f'},
+    {x:cx+radius*.12,y:cy-radius*.38,name:'Launch Site',color:'#e74c3c'},
+    {x:cx-radius*.2,y:cy+radius*.35,name:'Airfield',color:'#e7a23c'},
+    {x:cx+radius*.37,y:cy+radius*.12,name:'ВАША БАЗА',color:'#E76F3C'}
+  ];
+
+  points.forEach(p=>{
+    ctx.fillStyle=p.color;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,6,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle='#f2f2f2';
+    ctx.font='bold 12px Arial';
+    ctx.fillText(p.name,p.x+11,p.y+4);
+  });
+}
+
+window.addEventListener('load',()=>{
+  loadDevices();
+  renderEvents();
+  loadSettings();
+  drawMap();
+});
+
+window.addEventListener('resize',()=>{
+  if(document.getElementById('tab-map').classList.contains('active'))drawMap();
+});
+
+setInterval(renderEvents,60000);
+</script>
+</body>
+</html>
