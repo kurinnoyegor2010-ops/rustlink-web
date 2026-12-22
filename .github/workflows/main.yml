@@ -1,4 +1,4 @@
-name: RustLink Web v0.2
+name: RustLink Web v0.4
 
 on:
   push:
@@ -22,7 +22,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Сборка файлов RustLink Web
+      - name: Сборка RustLink v0.4
         run: |
           mkdir -p site/css site/js site/assets
 
@@ -46,14 +46,14 @@ jobs:
               </div>
 
               <div class="server-card" id="btn-server-modal">
-                <div class="server-tag">СЕРВЕР</div>
+                <div class="server-tag">ТЕКУЩИЙ СЕРВЕР</div>
                 <div class="server-name" id="current-server-name">Rustoria EU Main</div>
-                <div class="server-status"><span class="indicator online"></span> 462/500 • 14:20</div>
+                <div class="server-status"><span class="indicator online"></span> <span id="current-server-info">462/500 • 14:20</span></div>
               </div>
 
               <nav>
                 <button class="nav-btn active" data-page="map">
-                  <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                  <svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
                   <span>Карта</span>
                 </button>
                 <button class="nav-btn" data-page="team">
@@ -69,12 +69,17 @@ jobs:
                   <span>Устройства</span>
                 </button>
                 <button class="nav-btn" data-page="shops">
-                  <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                  <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                   <span>Магазины</span>
                 </button>
                 <button class="nav-btn" data-page="events">
                   <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                   <span>События</span>
+                </button>
+                <!-- НОВАЯ КНОПКА ПО ЗАПРОСУ -->
+                <button class="nav-btn" data-page="search-player">
+                  <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><circle cx="11" cy="8" r="2"/><path d="M7 14c0-1.5 2-2 4-2s4 .5 4 2"/></svg>
+                  <span>Найти игрока</span>
                 </button>
               </nav>
 
@@ -84,8 +89,8 @@ jobs:
                   <span>Настройки</span>
                 </button>
                 <div class="version-info">
-                  <span>RustLink Companion</span>
-                  <span>v0.2.0</span>
+                  <span>RustLink v0.4.0</span>
+                  <span id="rust-time">14:20</span>
                 </div>
               </div>
             </aside>
@@ -94,19 +99,19 @@ jobs:
               <header>
                 <h1 id="page-title">Карта сервера</h1>
                 <div class="header-badges">
-                  <div class="badge-item"><span class="indicator online"></span> <span id="header-conn-status">Подключено (Companion)</span></div>
-                  <button id="btn-quick-ping" class="btn-icon" title="Центрировать карту">🎯</button>
+                  <div class="badge-item"><span class="indicator online"></span> <span id="header-conn-status">Подключено</span></div>
+                  <button id="btn-quick-ping" class="btn-icon" title="Метка">📍</button>
                 </div>
               </header>
 
               <div id="content-area"></div>
             </main>
 
-            <!-- Модальное окно управления серверами -->
+            <!-- Модалка серверов -->
             <div id="server-modal" class="modal-overlay">
               <div class="modal">
                 <div class="modal-header">
-                  <h2>Серверы Rust+</h2>
+                  <h2>Серверы Rust</h2>
                   <button class="modal-close" id="btn-close-server-modal">&times;</button>
                 </div>
                 <div class="modal-body">
@@ -114,8 +119,8 @@ jobs:
                   <hr class="modal-divider">
                   <h3>Добавить сервер</h3>
                   <div class="form-group">
-                    <label>Название сервера</label>
-                    <input type="text" id="inp-server-name" placeholder="Например, Мой Сервер x2">
+                    <label>Название</label>
+                    <input type="text" id="inp-server-name" placeholder="Rustoria Main x2">
                   </div>
                   <div class="form-row">
                     <div class="form-group flex-2">
@@ -124,29 +129,22 @@ jobs:
                     </div>
                     <div class="form-group flex-1">
                       <label>Порт Companion</label>
-                      <input type="number" id="inp-server-port" placeholder="28082" value="28082">
+                      <input type="number" id="inp-server-port" value="28082">
                     </div>
                   </div>
-                  <button id="btn-add-server" class="btn-primary">Сохранить сервер</button>
+                  <button id="btn-add-server" class="btn-primary">Сохранить</button>
                 </div>
               </div>
             </div>
 
-            <!-- Всплывающие уведомления (Toast) -->
             <div id="toast-container"></div>
-
             <script src="./js/app.js"></script>
           </body>
           </html>
           EOF
 
           cat > site/css/style.css <<'EOF'
-          * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-          }
-
+          * { box-sizing: border-box; margin: 0; padding: 0; }
           :root {
             --bg: #101113;
             --panel: #161719;
@@ -160,7 +158,6 @@ jobs:
             --success: #45c486;
             --danger: #e05252;
           }
-
           body {
             background: var(--bg);
             color: var(--text);
@@ -170,8 +167,6 @@ jobs:
             overflow: hidden;
             user-select: none;
           }
-
-          /* Боковая панель */
           aside {
             width: 250px;
             background: var(--panel);
@@ -181,548 +176,158 @@ jobs:
             padding: 18px 12px;
             flex-shrink: 0;
           }
-
-          .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 4px 8px 18px;
-          }
-
+          .brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px 18px; }
           .logo {
-            width: 36px;
-            height: 36px;
-            background: var(--accent);
-            border-radius: 9px;
-            display: grid;
-            place-items: center;
-            font-weight: 800;
-            font-size: 20px;
-            color: #fff;
+            width: 36px; height: 36px; background: var(--accent);
+            border-radius: 9px; display: grid; place-items: center;
+            font-weight: 800; font-size: 20px; color: #fff;
           }
-
-          .brand-text {
-            font-size: 21px;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-          }
-
-          .brand-text span {
-            color: var(--accent);
-          }
-
+          .brand-text { font-size: 21px; font-weight: 700; letter-spacing: -0.5px; }
+          .brand-text span { color: var(--accent); }
           .server-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 12px 14px;
-            margin-bottom: 18px;
-            cursor: pointer;
-            transition: border-color 0.2s, background 0.2s;
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 12px 14px; margin-bottom: 16px;
+            cursor: pointer; transition: 0.2s;
           }
-
-          .server-card:hover {
-            border-color: var(--accent);
-            background: var(--card-hover);
-          }
-
-          .server-tag {
-            font-size: 10px;
-            color: var(--muted);
-            letter-spacing: 1px;
-            font-weight: 600;
-          }
-
-          .server-name {
-            font-size: 14px;
-            font-weight: 600;
-            margin: 4px 0 2px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-          }
-
-          .server-status {
-            font-size: 12px;
-            color: var(--muted);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-          }
-
-          .indicator {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            display: inline-block;
-          }
-
+          .server-card:hover { border-color: var(--accent); background: var(--card-hover); }
+          .server-tag { font-size: 10px; color: var(--muted); letter-spacing: 1px; font-weight: 600; }
+          .server-name { font-size: 14px; font-weight: 600; margin: 4px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .server-status { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+          .indicator { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
           .indicator.online { background: var(--success); box-shadow: 0 0 8px var(--success); }
           .indicator.offline { background: var(--danger); }
-
-          nav {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            flex: 1;
-          }
-
+          nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
           .nav-btn {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 11px 14px;
-            background: transparent;
-            border: 0;
-            color: var(--muted);
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: 0.18s;
-            text-align: left;
-            width: 100%;
+            display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+            background: transparent; border: 0; color: var(--muted);
+            border-radius: 10px; font-size: 14px; font-weight: 500;
+            cursor: pointer; transition: 0.18s; text-align: left; width: 100%;
+          }
+          .nav-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+          .nav-btn:hover { background: rgba(255, 255, 255, 0.04); color: #fff; }
+          .nav-btn.active { background: #31211b; color: #f58455; font-weight: 600; }
+          .bottom-menu { border-top: 1px solid var(--border); padding-top: 14px; }
+          .version-info { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); padding: 10px 8px 0; }
+          main { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 20px 24px; overflow: hidden; }
+          header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+          header h1 { font-size: 24px; font-weight: 600; }
+          .header-badges { display: flex; align-items: center; gap: 10px; }
+          .badge-item { background: var(--panel); border: 1px solid var(--border); padding: 6px 12px; border-radius: 20px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+          .btn-icon { background: var(--panel); border: 1px solid var(--border); color: #fff; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 14px; display: grid; place-items: center; transition: 0.2s; }
+          .btn-icon:hover { border-color: var(--accent); }
+          #content-area { flex: 1; display: flex; min-height: 0; overflow: auto; }
+
+          /* Поиск игроков и карточки */
+          .players-container { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+          .search-bar-box {
+            display: flex; gap: 12px; background: var(--panel);
+            border: 1px solid var(--border); padding: 12px 16px;
+            border-radius: 12px; align-items: center;
+          }
+          .search-bar-box input {
+            flex: 1; background: transparent; border: 0;
+            color: #fff; font-size: 14px; outline: none;
+          }
+          .online-pill {
+            background: #202b24; color: var(--success);
+            padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+          }
+          .devices-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; width: 100%; }
+          .device-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; transition: 0.2s; }
+          .device-card:hover { border-color: #3b3e45; }
+          .device-header { display: flex; justify-content: space-between; align-items: flex-start; }
+          .device-title { font-size: 16px; font-weight: 600; }
+          .device-type { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+          .playtime-badge {
+            background: #25282f; color: #ffb17a; padding: 5px 10px;
+            border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block;
           }
 
-          .nav-btn svg {
-            width: 19px;
-            height: 19px;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-          }
+          /* Карта */
+          .map-wrapper { flex: 1; position: relative; background: #0c1219; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+          #map-canvas { width: 100%; height: 100%; cursor: grab; }
+          #map-canvas:active { cursor: grabbing; }
+          .map-hud-panel { position: absolute; top: 14px; right: 14px; background: rgba(22, 23, 25, 0.88); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 12px; display: flex; flex-direction: column; gap: 8px; }
+          .map-hud-panel label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 
-          .nav-btn:hover {
-            background: rgba(255, 255, 255, 0.04);
-            color: #fff;
-          }
+          .switch-toggle { position: relative; display: inline-block; width: 48px; height: 26px; }
+          .switch-toggle input { opacity: 0; width: 0; height: 0; }
+          .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #34373d; transition: .25s; border-radius: 26px; }
+          .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .25s; border-radius: 50%; }
+          input:checked + .slider { background-color: var(--accent); }
+          input:checked + .slider:before { transform: translateX(22px); }
 
-          .nav-btn.active {
-            background: #31211b;
-            color: #f58455;
-            font-weight: 600;
-          }
+          .storage-items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: var(--card); padding: 10px; border-radius: 10px; text-align: center; }
+          .item-box span { font-size: 11px; color: var(--muted); display: block; }
+          .item-box strong { font-size: 14px; color: #f2f2f2; }
 
-          .bottom-menu {
-            border-top: 1px solid var(--border);
-            padding-top: 14px;
-          }
+          .chat-container { display: flex; flex-direction: column; width: 100%; height: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+          .chat-messages { flex: 1; padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+          .chat-msg { background: var(--card); padding: 10px 14px; border-radius: 10px; max-width: 80%; }
+          .chat-msg.mine { align-self: flex-end; background: #2b1f1a; border: 1px solid #4a2e22; }
+          .chat-msg-header { display: flex; justify-content: space-between; gap: 16px; font-size: 12px; color: var(--accent); margin-bottom: 4px; font-weight: 600; }
+          .chat-msg-time { color: var(--muted); font-weight: 400; }
+          .chat-input-bar { display: flex; gap: 10px; padding: 12px; background: var(--card); border-top: 1px solid var(--border); }
+          .chat-input-bar input { flex: 1; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: #fff; font-size: 14px; outline: none; }
 
-          .version-info {
-            display: flex;
-            justify-content: space-between;
-            font-size: 11px;
-            color: var(--muted);
-            padding: 10px 8px 0;
-          }
-
-          /* Главная область */
-          main {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-            padding: 20px 24px;
-            overflow: hidden;
-          }
-
-          header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 18px;
-          }
-
-          header h1 {
-            font-size: 24px;
-            font-weight: 600;
-          }
-
-          .header-badges {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-          }
-
-          .badge-item {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            color: var(--muted);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-          }
-
-          .btn-icon {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            color: #fff;
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            display: grid;
-            place-items: center;
-            transition: 0.2s;
-          }
-
-          .btn-icon:hover {
-            border-color: var(--accent);
-          }
-
-          #content-area {
-            flex: 1;
-            display: flex;
-            min-height: 0;
-            overflow: auto;
-          }
-
-          /* Стили Карты */
-          .map-wrapper {
-            flex: 1;
-            position: relative;
-            background: #0b0d10;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            overflow: hidden;
-          }
-
-          #map-canvas {
-            width: 100%;
-            height: 100%;
-            cursor: grab;
-          }
-
-          #map-canvas:active {
-            cursor: grabbing;
-          }
-
-          .map-overlay-controls {
-            position: absolute;
-            top: 14px;
-            right: 14px;
-            background: rgba(22, 23, 25, 0.85);
-            backdrop-filter: blur(8px);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 14px;
-            font-size: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-          }
-
-          .map-overlay-controls label {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-          }
-
-          /* Стили Устройств */
-          .devices-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 16px;
-            width: 100%;
-          }
-
-          .device-card {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 18px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 14px;
-            transition: 0.2s;
-          }
-
-          .device-card:hover {
-            border-color: #3b3e45;
-          }
-
-          .device-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-          }
-
-          .device-title {
-            font-size: 16px;
-            font-weight: 600;
-          }
-
-          .device-type {
-            font-size: 12px;
-            color: var(--muted);
-            margin-top: 3px;
-          }
-
-          .switch-toggle {
-            position: relative;
-            display: inline-block;
-            width: 48px;
-            height: 26px;
-          }
-
-          .switch-toggle input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-          }
-
-          .slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #34373d;
-            transition: .25s;
-            border-radius: 26px;
-          }
-
-          .slider:before {
-            position: absolute;
-            content: "";
-            height: 20px;
-            width: 20px;
-            left: 3px;
-            bottom: 3px;
-            background-color: white;
-            transition: .25s;
-            border-radius: 50%;
-          }
-
-          input:checked + .slider {
-            background-color: var(--accent);
-          }
-
-          input:checked + .slider:before {
-            transform: translateX(22px);
-          }
-
-          .storage-items {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            background: var(--card);
-            padding: 10px;
-            border-radius: 10px;
-            text-align: center;
-          }
-
-          .item-box span {
-            font-size: 11px;
-            color: var(--muted);
-            display: block;
-          }
-
-          .item-box strong {
-            font-size: 14px;
-            color: #f2f2f2;
-          }
-
-          /* Чат и Команда */
-          .chat-container {
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-            height: 100%;
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            overflow: hidden;
-          }
-
-          .chat-messages {
-            flex: 1;
-            padding: 18px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-          }
-
-          .chat-msg {
-            background: var(--card);
-            padding: 10px 14px;
-            border-radius: 10px;
-            max-width: 80%;
-          }
-
-          .chat-msg.mine {
-            align-self: flex-end;
-            background: #2b1f1a;
-            border: 1px solid #4a2e22;
-          }
-
-          .chat-msg-header {
-            display: flex;
-            justify-content: space-between;
-            gap: 16px;
-            font-size: 12px;
-            color: var(--accent);
-            margin-bottom: 4px;
-            font-weight: 600;
-          }
-
-          .chat-msg-time {
-            color: var(--muted);
-            font-weight: 400;
-          }
-
-          .chat-input-bar {
-            display: flex;
-            gap: 10px;
-            padding: 12px;
-            background: var(--card);
-            border-top: 1px solid var(--border);
-          }
-
-          .chat-input-bar input {
-            flex: 1;
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 10px 14px;
-            color: #fff;
-            font-size: 14px;
-            outline: none;
-          }
-
-          .chat-input-bar input:focus {
-            border-color: var(--accent);
-          }
-
-          /* Модалки и кнопки */
-          .btn-primary {
-            background: var(--accent);
-            color: #fff;
-            border: 0;
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.2s;
-          }
-
-          .btn-primary:hover {
-            background: #f58455;
-          }
-
-          .modal-overlay {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(5px);
-            display: none;
-            place-items: center;
-            z-index: 100;
-          }
-
-          .modal-overlay.active {
-            display: grid;
-          }
-
-          .modal {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            width: 480px;
-            max-width: 90vw;
-            padding: 22px;
-          }
-
-          .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 18px;
-          }
-
-          .modal-close {
-            background: transparent;
-            border: 0;
-            color: var(--muted);
-            font-size: 24px;
-            cursor: pointer;
-          }
-
-          .form-group {
-            margin-bottom: 12px;
-          }
-
-          .form-group label {
-            display: block;
-            font-size: 12px;
-            color: var(--muted);
-            margin-bottom: 6px;
-          }
-
-          .form-group input {
-            width: 100%;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 10px 12px;
-            color: #fff;
-            outline: none;
-          }
-
-          .form-row {
-            display: flex;
-            gap: 12px;
-          }
-
+          .btn-primary { background: var(--accent); color: #fff; border: 0; padding: 9px 15px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+          .btn-primary:hover { background: #f58455; }
+          .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(5px); display: none; place-items: center; z-index: 100; }
+          .modal-overlay.active { display: grid; }
+          .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; width: 480px; max-width: 90vw; padding: 22px; }
+          .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+          .modal-close { background: transparent; border: 0; color: var(--muted); font-size: 24px; cursor: pointer; }
+          .form-group { margin-bottom: 12px; }
+          .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+          .form-group input { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; color: #fff; outline: none; }
+          .form-row { display: flex; gap: 12px; }
           .flex-1 { flex: 1; }
           .flex-2 { flex: 2; }
+          .modal-divider { border: 0; height: 1px; background: var(--border); margin: 16px 0; }
 
-          .modal-divider {
-            border: 0;
-            height: 1px;
-            background: var(--border);
-            margin: 16px 0;
-          }
-
-          /* Toast уведомления */
-          #toast-container {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            z-index: 200;
-          }
-
-          .toast {
-            background: var(--card);
-            border-left: 4px solid var(--accent);
-            border-top: 1px solid var(--border);
-            border-right: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-            padding: 12px 18px;
-            border-radius: 8px;
-            color: #fff;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.4);
-            animation: slideIn 0.25s ease;
-          }
-
-          @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-          }
+          #toast-container { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 200; }
+          .toast { background: var(--card); border-left: 4px solid var(--accent); border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 12px 18px; border-radius: 8px; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.4); animation: slideIn 0.25s ease; font-size: 13px; }
+          @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
           EOF
 
           cat > site/js/app.js <<'EOF'
-          // Состояние приложения
+          const AudioEngine = {
+            ctx: null,
+            init() {
+              if (!this.ctx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) this.ctx = new AudioContext();
+              }
+            },
+            playSwitch() {
+              this.init();
+              if (!this.ctx) return;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(800, this.ctx.currentTime);
+              osc.frequency.exponentialRampToValueAtTime(300, this.ctx.currentTime + 0.05);
+              gain.gain.setValueAtTime(0.18, this.ctx.currentTime);
+              gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.05);
+              osc.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(); osc.stop(this.ctx.currentTime + 0.05);
+            },
+            playAlarm() {
+              this.init();
+              if (!this.ctx) return;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = "sawtooth";
+              osc.frequency.setValueAtTime(450, this.ctx.currentTime);
+              osc.frequency.linearRampToValueAtTime(950, this.ctx.currentTime + 0.25);
+              gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+              gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
+              osc.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(); osc.stop(this.ctx.currentTime + 0.3);
+            }
+          };
+
           const state = {
             activePage: "map",
             servers: [
@@ -732,30 +337,37 @@ jobs:
             activeServerId: 1,
             devices: [
               { id: 101, name: "Турели базы (Внешний периметр)", type: "Smart Switch", state: true },
-              { id: 102, name: "ПВО / SAM Site", type: "Smart Switch", state: false },
+              { id: 102, name: "ПВО / SAM Site (Крыша)", type: "Smart Switch", state: false },
               { id: 103, name: "Освещение компаунда", type: "Smart Switch", state: true },
-              { id: 104, name: "Главная сигнализация (Рейд)", type: "Smart Alarm", state: true },
-              { id: 105, name: "Главный лутовый шкаф (TC)", type: "Storage Monitor", items: { scrap: 3450, hq: 128, metal: 24500, sulfur: 8900 } }
+              { id: 104, name: "Рейд-датчик / Smart Alarm", type: "Smart Alarm", state: true },
+              { id: 105, name: "Главный лутовый шкаф (TC)", type: "Storage Monitor", items: { scrap: 3450, hq: 128, metal: 24500, sulfur: 8900 }, upkeepHours: 38 }
             ],
             team: [
-              { id: 1, name: "Вы (Egor)", status: "online", hp: 100, x: 1240, y: 1560, grid: "G14" },
-              { id: 2, name: "Aleksey", status: "online", hp: 88, x: 1280, y: 1530, grid: "G14" },
-              { id: 3, name: "Maksim", status: "sleeping", hp: 100, x: 1220, y: 1570, grid: "G14" }
+              { id: 1, name: "Вы (Egor)", status: "online", hp: 100, x: 140, y: 80, grid: "G14", playtime: "4 ч. 15 мин." },
+              { id: 2, name: "Aleksey", status: "online", hp: 88, x: 190, y: 40, grid: "G14", playtime: "2 ч. 40 мин." },
+              { id: 3, name: "Maksim", status: "sleeping", hp: 100, x: 130, y: 110, grid: "G14", playtime: "Был в сети 45 мин. назад" }
+            ],
+            serverPlayers: [
+              { name: "trausi", clan: "[OTM]", status: "online", playtime: "6 ч. 42 мин.", kills: 14 },
+              { name: "Posty", clan: "[SOLO]", status: "online", playtime: "4 ч. 18 мин.", kills: 9 },
+              { name: "Warrior", clan: "[RUSSIA]", status: "online", playtime: "3 ч. 05 мин.", kills: 22 },
+              { name: "BlooPrint", clan: "[YOUTUBE]", status: "online", playtime: "1 ч. 50 мин.", kills: 4 },
+              { name: "DarkRaid99", clan: "[RAID]", status: "online", playtime: "8 ч. 12 мин.", kills: 31 },
+              { name: "Farmer_Ivan", clan: "[FARM]", status: "online", playtime: "45 мин.", kills: 1 },
+              { name: "Tapo4ek", clan: "[RUST]", status: "offline", playtime: "Вышел 20 мин. назад", kills: 3 }
             ],
             messages: [
               { id: 1, author: "Aleksey", time: "14:15", text: "Я закрыл все внешние двери, турели включены." },
-              { id: 2, author: "Вы", time: "14:18", text: "Отлично, смотрю по камерам и карте через RustLink." }
+              { id: 2, author: "Вы", time: "14:18", text: "Отлично, смотрю онлайн и карту через RustLink." }
             ]
           };
 
-          // Инициализация
           window.addEventListener("DOMContentLoaded", () => {
             setupNavigation();
             setupServerModal();
             renderPage(state.activePage);
           });
 
-          // Тосты
           function showToast(msg) {
             const container = document.getElementById("toast-container");
             const toast = document.createElement("div");
@@ -765,7 +377,6 @@ jobs:
             setTimeout(() => toast.remove(), 3500);
           }
 
-          // Навигация
           function setupNavigation() {
             document.querySelectorAll(".nav-btn").forEach(btn => {
               btn.addEventListener("click", () => {
@@ -780,227 +391,98 @@ jobs:
             const pingBtn = document.getElementById("btn-quick-ping");
             if (pingBtn) {
               pingBtn.addEventListener("click", () => {
-                showToast("Метка установлена на текущей позиции базы (G14)");
+                AudioEngine.playAlarm();
+                showToast("Метка установлена в сетке G14");
               });
             }
           }
 
-          // Роутер страниц
           function renderPage(page) {
             const container = document.getElementById("content-area");
             const title = document.getElementById("page-title");
 
             if (page === "map") {
-              title.textContent = "Интерактивная карта";
+              title.textContent = "Интерактивная карта острова";
               renderMapPage(container);
-            } else if (page === "devices") {
-              title.textContent = "Умные устройства базы";
-              renderDevicesPage(container);
             } else if (page === "team") {
               title.textContent = "Участники команды";
               renderTeamPage(container);
             } else if (page === "chat") {
               title.textContent = "Командный чат";
               renderChatPage(container);
+            } else if (page === "devices") {
+              title.textContent = "Устройства базы";
+              renderDevicesPage(container);
             } else if (page === "shops") {
-              title.textContent = "Торговые автоматы и поиск лута";
+              title.textContent = "Магазины и торговые автоматы";
               renderShopsPage(container);
             } else if (page === "events") {
-              title.textContent = "События сервера и тревоги";
+              title.textContent = "События сервера";
               renderEventsPage(container);
+            } else if (page === "search-player") {
+              title.textContent = "Поиск игроков • Онлайн сервера";
+              renderSearchPlayerPage(container);
             } else if (page === "settings") {
               title.textContent = "Настройки RustLink";
               renderSettingsPage(container);
             }
           }
 
-          // СТРАНИЦА: Карта
-          function renderMapPage(container) {
+          // НОВАЯ СТРАНИЦА: Поиск игрока и "Сколько играет"
+          function renderSearchPlayerPage(container) {
             container.innerHTML = `
-              <div class="map-wrapper">
-                <canvas id="map-canvas"></canvas>
-                <div class="map-overlay-controls">
-                  <label><input type="checkbox" id="chk-monuments" checked> Монументы</label>
-                  <label><input type="checkbox" id="chk-team" checked> Команда</label>
-                  <label><input type="checkbox" id="chk-events" checked> Вертолет / Корабль</label>
+              <div class="players-container">
+                <div class="search-bar-box">
+                  <span style="font-size:16px;">🔍</span>
+                  <input type="text" id="player-search-inp" placeholder="Введите никнейм игрока, клан или SteamID...">
+                  <div class="online-pill">Играет: 462 / 500</div>
                 </div>
+
+                <div class="devices-grid" id="players-list-grid"></div>
               </div>
             `;
 
-            initCanvasMap();
-          }
+            const grid = document.getElementById("players-list-grid");
+            const inp = document.getElementById("player-search-inp");
 
-          function initCanvasMap() {
-            const canvas = document.getElementById("map-canvas");
-            if (!canvas) return;
-            const ctx = canvas.getContext("2d");
+            function displayPlayers(filter = "") {
+              grid.innerHTML = "";
+              const q = filter.toLowerCase().trim();
+              const filtered = state.serverPlayers.filter(p => p.name.toLowerCase().includes(q) || p.clan.toLowerCase().includes(q));
 
-            let width = (canvas.width = canvas.parentElement.clientWidth);
-            let height = (canvas.height = canvas.parentElement.clientHeight);
-
-            let panX = width / 2;
-            let panY = height / 2;
-            let zoom = 1.2;
-            let isDragging = false;
-            let startX, startY;
-
-            const monuments = [
-              { name: "Launch Site", x: 200, y: -250, color: "#e76f3c" },
-              { name: "Airfield", x: -280, y: -100, color: "#e76f3c" },
-              { name: "Outpost", x: -50, y: 50, color: "#45c486" },
-              { name: "Bandit Camp", x: 180, y: 120, color: "#45c486" },
-              { name: "Oil Rig", x: 450, y: 350, color: "#4a90e2" },
-              { name: "Military Tunnels", x: -200, y: -300, color: "#e76f3c" }
-            ];
-
-            function draw() {
-              ctx.fillStyle = "#0c1015";
-              ctx.fillRect(0, 0, width, height);
-
-              ctx.save();
-              ctx.translate(panX, panY);
-              ctx.scale(zoom, zoom);
-
-              // Рисуем остров
-              ctx.beginPath();
-              ctx.arc(0, 0, 520, 0, Math.PI * 2);
-              ctx.fillStyle = "#181d24";
-              ctx.fill();
-              ctx.strokeStyle = "#242a33";
-              ctx.lineWidth = 4;
-              ctx.stroke();
-
-              // Сетка
-              ctx.strokeStyle = "rgba(255,255,255,0.04)";
-              ctx.lineWidth = 1;
-              const step = 80;
-              for (let x = -600; x <= 600; x += step) {
-                ctx.beginPath(); ctx.moveTo(x, -600); ctx.lineTo(x, 600); ctx.stroke();
-              }
-              for (let y = -600; y <= 600; y += step) {
-                ctx.beginPath(); ctx.moveTo(-600, y); ctx.lineTo(600, y); ctx.stroke();
+              if (filtered.length === 0) {
+                grid.innerHTML = `<div style="color:var(--muted); padding:20px;">Игроки с таким ником не найдены на сервере.</div>`;
+                return;
               }
 
-              // Монументы
-              monuments.forEach(m => {
-                ctx.fillStyle = m.color;
-                ctx.beginPath();
-                ctx.arc(m.x, m.y, 6, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = "#a2a6b0";
-                ctx.font = "10px sans-serif";
-                ctx.fillText(m.name, m.x + 10, m.y + 3);
+              filtered.forEach(p => {
+                const card = document.createElement("div");
+                card.className = "device-card";
+                card.innerHTML = `
+                  <div class="device-header">
+                    <div>
+                      <div class="device-title">${p.name} <span style="color:var(--muted); font-size:13px;">${p.clan}</span></div>
+                      <div class="device-type" style="margin-top:6px;">Сколько играет:</div>
+                      <div class="playtime-badge" style="margin-top:4px;">⏱️ ${p.playtime}</div>
+                    </div>
+                    <span class="indicator ${p.status === 'online' ? 'online' : 'offline'}"></span>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+                    <span style="font-size:12px; color:var(--muted)">Убийств: <strong>${p.kills}</strong></span>
+                    <button class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="showToast('Игрок ${p.name} добавлен в радар слежения!')">
+                      В радар
+                    </button>
+                  </div>
+                `;
+                grid.appendChild(card);
               });
-
-              // Игроки
-              state.team.forEach(t => {
-                const px = (t.x - 1200);
-                const py = (t.y - 1500);
-
-                ctx.fillStyle = "#45c486";
-                ctx.beginPath();
-                ctx.arc(px, py, 7, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.fillStyle = "#fff";
-                ctx.font = "bold 11px sans-serif";
-                ctx.fillText(t.name, px + 10, py + 4);
-              });
-
-              ctx.restore();
             }
 
-            draw();
-
-            canvas.addEventListener("mousedown", e => {
-              isDragging = true;
-              startX = e.clientX - panX;
-              startY = e.clientY - panY;
-            });
-
-            window.addEventListener("mousemove", e => {
-              if (!isDragging) return;
-              panX = e.clientX - startX;
-              panY = e.clientY - startY;
-              draw();
-            });
-
-            window.addEventListener("mouseup", () => (isDragging = false));
-
-            canvas.addEventListener("wheel", e => {
-              e.preventDefault();
-              const factor = e.deltaY < 0 ? 1.15 : 0.85;
-              zoom = Math.min(Math.max(zoom * factor, 0.4), 3.5);
-              draw();
-            });
+            displayPlayers();
+            inp.addEventListener("input", e => displayPlayers(e.target.value));
           }
 
-          // СТРАНИЦА: Устройства
-          function renderDevicesPage(container) {
-            container.innerHTML = `<div class="devices-grid" id="devices-list"></div>`;
-            const list = document.getElementById("devices-list");
-
-            state.devices.forEach(dev => {
-              const card = document.createElement("div");
-              card.className = "device-card";
-
-              if (dev.type === "Smart Switch") {
-                card.innerHTML = `
-                  <div class="device-header">
-                    <div>
-                      <div class="device-title">${dev.name}</div>
-                      <div class="device-type">Умный выключатель (Rust Switch)</div>
-                    </div>
-                    <label class="switch-toggle">
-                      <input type="checkbox" ${dev.state ? "checked" : ""} data-id="${dev.id}">
-                      <span class="slider"></span>
-                    </label>
-                  </div>
-                  <div style="font-size: 13px; color: ${dev.state ? "var(--success)" : "var(--muted)"}">
-                    Статус: <strong>${dev.state ? "ВКЛЮЧЕНО" : "ВЫКЛЮЧЕНО"}</strong>
-                  </div>
-                `;
-
-                card.querySelector("input").addEventListener("change", e => {
-                  dev.state = e.target.checked;
-                  showToast(`${dev.name}: ${dev.state ? "Включено" : "Выключено"}`);
-                  renderDevicesPage(container);
-                });
-              } else if (dev.type === "Smart Alarm") {
-                card.innerHTML = `
-                  <div class="device-header">
-                    <div>
-                      <div class="device-title">${dev.name}</div>
-                      <div class="device-type">Сигнализация (Рейд-датчик)</div>
-                    </div>
-                    <span class="indicator ${dev.state ? "online" : "offline"}"></span>
-                  </div>
-                  <button class="btn-primary" style="background:#282b30;" onclick="showToast('Сигнализация исправна. Связь с Rust+ активна.')">
-                    Тест тревоги
-                  </button>
-                `;
-              } else if (dev.type === "Storage Monitor") {
-                card.innerHTML = `
-                  <div class="device-header">
-                    <div>
-                      <div class="device-title">${dev.name}</div>
-                      <div class="device-type">Монитор шкафа / ящика</div>
-                    </div>
-                  </div>
-                  <div class="storage-items">
-                    <div class="item-box"><span>Скрап</span><strong>${dev.items.scrap}</strong></div>
-                    <div class="item-box"><span>МВК</span><strong>${dev.items.hq}</strong></div>
-                    <div class="item-box"><span>Металл</span><strong>${dev.items.metal}</strong></div>
-                    <div class="item-box"><span>Сера</span><strong>${dev.items.sulfur}</strong></div>
-                  </div>
-                `;
-              }
-
-              list.appendChild(card);
-            });
-          }
-
-          // СТРАНИЦА: Команда
+          // СТРАНИЦА: Команда (с отображением "Сколько играет")
           function renderTeamPage(container) {
             container.innerHTML = `
               <div class="devices-grid">
@@ -1010,10 +492,11 @@ jobs:
                       <div>
                         <div class="device-title">${m.name}</div>
                         <div class="device-type">Сетка: <strong>${m.grid}</strong> • HP: ${m.hp}%</div>
+                        <div style="margin-top:6px;"><span class="playtime-badge">⏱️ В игре: ${m.playtime}</span></div>
                       </div>
                       <span class="indicator ${m.status === "online" ? "online" : "offline"}"></span>
                     </div>
-                    <button class="btn-primary" style="padding: 8px 12px; font-size: 13px;" onclick="showToast('Игрок ${m.name} центрирован на карте')">
+                    <button class="btn-primary" style="padding:8px 12px; font-size:13px;" onclick="showToast('${m.name} показан на координатах ${m.grid}')">
                       Найти на карте
                     </button>
                   </div>
@@ -1022,17 +505,141 @@ jobs:
             `;
           }
 
-          // СТРАНИЦА: Чат
+          // КАРТА
+          function renderMapPage(container) {
+            container.innerHTML = `
+              <div class="map-wrapper">
+                <canvas id="map-canvas"></canvas>
+                <div class="map-hud-panel">
+                  <label><input type="checkbox" id="chk-monuments" checked> Монументы</label>
+                  <label><input type="checkbox" id="chk-team" checked> Команда</label>
+                </div>
+              </div>
+            `;
+            initMapCanvas();
+          }
+
+          function initMapCanvas() {
+            const canvas = document.getElementById("map-canvas");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            let width = (canvas.width = canvas.parentElement.clientWidth);
+            let height = (canvas.height = canvas.parentElement.clientHeight);
+            let panX = width / 2, panY = height / 2, zoom = 1.15, isDragging = false, startX, startY;
+
+            function draw() {
+              ctx.fillStyle = "#0c1015";
+              ctx.fillRect(0, 0, width, height);
+              ctx.save();
+              ctx.translate(panX, panY);
+              ctx.scale(zoom, zoom);
+
+              // Остров
+              ctx.beginPath();
+              ctx.arc(0, 0, 500, 0, Math.PI * 2);
+              ctx.fillStyle = "#2d5a27";
+              ctx.fill();
+
+              // Снег север
+              ctx.beginPath();
+              ctx.arc(0, -220, 260, Math.PI * 0.85, Math.PI * 2.15);
+              ctx.fillStyle = "#e0e6ed";
+              ctx.fill();
+
+              // Пустыня юг
+              ctx.beginPath();
+              ctx.arc(40, 220, 240, 0, Math.PI);
+              ctx.fillStyle = "#c29b62";
+              ctx.fill();
+
+              // Сетка
+              ctx.strokeStyle = "rgba(255,255,255,0.06)";
+              for (let x = -500; x <= 500; x += 70) {
+                ctx.beginPath(); ctx.moveTo(x, -500); ctx.lineTo(x, 500); ctx.stroke();
+              }
+              for (let y = -500; y <= 500; y += 70) {
+                ctx.beginPath(); ctx.moveTo(-500, y); ctx.lineTo(500, y); ctx.stroke();
+              }
+
+              // Игроки
+              state.team.forEach(t => {
+                ctx.fillStyle = "#45c486";
+                ctx.beginPath(); ctx.arc(t.x, t.y, 7, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 11px sans-serif";
+                ctx.fillText(t.name, t.x + 10, t.y + 4);
+              });
+
+              ctx.restore();
+            }
+
+            draw();
+
+            canvas.addEventListener("mousedown", e => { isDragging = true; startX = e.clientX - panX; startY = e.clientY - panY; });
+            window.addEventListener("mousemove", e => { if (!isDragging) return; panX = e.clientX - startX; panY = e.clientY - startY; draw(); });
+            window.addEventListener("mouseup", () => isDragging = false);
+            canvas.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.min(Math.max(zoom * (e.deltaY < 0 ? 1.15 : 0.85), 0.4), 3.5); draw(); });
+          }
+
+          // УСТРОЙСТВА
+          function renderDevicesPage(container) {
+            container.innerHTML = `<div class="devices-grid" id="devices-list"></div>`;
+            const list = document.getElementById("devices-list");
+
+            state.devices.forEach(dev => {
+              const card = document.createElement("div");
+              card.className = "device-card";
+              if (dev.type === "Smart Switch") {
+                card.innerHTML = `
+                  <div class="device-header">
+                    <div>
+                      <div class="device-title">${dev.name}</div>
+                      <div class="device-type">Умный выключатель Rust+</div>
+                    </div>
+                    <label class="switch-toggle"><input type="checkbox" ${dev.state ? "checked" : ""}><span class="slider"></span></label>
+                  </div>
+                  <div style="font-size:13px; color:${dev.state ? "var(--success)" : "var(--muted)"}">Статус: <strong>${dev.state ? "ВКЛЮЧЕНО" : "ВЫКЛЮЧЕНО"}</strong></div>
+                `;
+                card.querySelector("input").addEventListener("change", e => {
+                  dev.state = e.target.checked;
+                  AudioEngine.playSwitch();
+                  showToast(`${dev.name}: ${dev.state ? "Включено" : "Выключено"}`);
+                  renderDevicesPage(container);
+                });
+              } else if (dev.type === "Smart Alarm") {
+                card.innerHTML = `
+                  <div class="device-header">
+                    <div>
+                      <div class="device-title">${dev.name}</div>
+                      <div class="device-type">Датчик тревоги</div>
+                    </div>
+                    <span class="indicator online"></span>
+                  </div>
+                  <button class="btn-primary" style="background:#282a2e;" onclick="AudioEngine.playAlarm(); showToast('Сигнал тревоги проверен!')">Тест сирены</button>
+                `;
+              } else if (dev.type === "Storage Monitor") {
+                card.innerHTML = `
+                  <div class="device-header"><div><div class="device-title">${dev.name}</div><div class="device-type">Шкаф базы (${dev.upkeepHours}ч содержания)</div></div></div>
+                  <div class="storage-items">
+                    <div class="item-box"><span>Скрап</span><strong>${dev.items.scrap}</strong></div>
+                    <div class="item-box"><span>МВК</span><strong>${dev.items.hq}</strong></div>
+                    <div class="item-box"><span>Металл</span><strong>${dev.items.metal}</strong></div>
+                    <div class="item-box"><span>Сера</span><strong>${dev.items.sulfur}</strong></div>
+                  </div>
+                `;
+              }
+              list.appendChild(card);
+            });
+          }
+
+          // ЧАТ
           function renderChatPage(container) {
             container.innerHTML = `
               <div class="chat-container">
                 <div class="chat-messages" id="chat-msgs">
                   ${state.messages.map(msg => `
                     <div class="chat-msg ${msg.author === "Вы" ? "mine" : ""}">
-                      <div class="chat-msg-header">
-                        <span>${msg.author}</span>
-                        <span class="chat-msg-time">${msg.time}</span>
-                      </div>
+                      <div class="chat-msg-header"><span>${msg.author}</span><span class="chat-msg-time">${msg.time}</span></div>
                       <div>${msg.text}</div>
                     </div>
                   `).join("")}
@@ -1044,176 +651,72 @@ jobs:
               </div>
             `;
 
-            const form = document.getElementById("chat-form");
-            const input = document.getElementById("chat-input");
-            const msgs = document.getElementById("chat-msgs");
-
-            form.addEventListener("submit", e => {
+            document.getElementById("chat-form").addEventListener("submit", e => {
               e.preventDefault();
-              const text = input.value.trim();
+              const inp = document.getElementById("chat-input");
+              const text = inp.value.trim();
               if (!text) return;
-
-              const time = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-              state.messages.push({ id: Date.now(), author: "Вы", time, text });
-              input.value = "";
+              state.messages.push({ id: Date.now(), author: "Вы", time: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }), text });
+              inp.value = "";
               renderChatPage(container);
-              msgs.scrollTop = msgs.scrollHeight;
-              showToast("Сообщение отправлено команде в Rust!");
+              AudioEngine.playSwitch();
+              showToast("Отправлено команде!");
             });
           }
 
-          // СТРАНИЦА: Магазины
+          // МАГАЗИНЫ
           function renderShopsPage(container) {
-            container.innerHTML = `
-              <div style="width:100%; display:flex; flex-direction:column; gap:12px;">
-                <input type="text" id="shop-search" placeholder="Поиск предметов в торговых автоматах (AK-47, Rockets, C4, Metal)..." style="width:100%; background:var(--panel); border:1px solid var(--border); padding:12px; border-radius:10px; color:#fff; outline:none;">
-                <div class="devices-grid" id="shops-list">
-                  <div class="device-card">
-                    <div class="device-header">
-                      <div>
-                        <div class="device-title">Штурмовая винтовка (АК-47)</div>
-                        <div class="device-type">Продавец: Магазин Outpost • Сетка: I12</div>
-                      </div>
-                      <strong style="color:var(--accent)">500 Scrap</strong>
-                    </div>
-                    <div style="font-size:12px; color:var(--muted)">В наличии: 3 шт.</div>
-                  </div>
-                  <div class="device-card">
-                    <div class="device-header">
-                      <div>
-                        <div class="device-title">Скоростная ракета (HV Rocket)</div>
-                        <div class="device-type">Продавец: Bandit Base • Сетка: D7</div>
-                      </div>
-                      <strong style="color:var(--accent)">175 Scrap</strong>
-                    </div>
-                    <div style="font-size:12px; color:var(--muted)">В наличии: 12 шт.</div>
-                  </div>
-                </div>
-              </div>
-            `;
-          }
-
-          // СТРАНИЦА: События
-          function renderEventsPage(container) {
             container.innerHTML = `
               <div class="devices-grid">
                 <div class="device-card">
                   <div class="device-header">
-                    <div>
-                      <div class="device-title">Грузовой корабль (Cargo Ship)</div>
-                      <div class="device-type">Вошел в территориальные воды острова</div>
-                    </div>
-                    <span class="indicator online"></span>
+                    <div><div class="device-title">Штурмовая винтовка (АК-47)</div><div class="device-type">Outpost Vending • Сетка: I12</div></div>
+                    <strong style="color:var(--accent)">500 Scrap</strong>
                   </div>
-                  <div style="font-size:12px; color:var(--muted)">10 минут назад</div>
-                </div>
-                <div class="device-card">
-                  <div class="device-header">
-                    <div>
-                      <div class="device-title">Патрульный вертолет (Patrol Heli)</div>
-                      <div class="device-type">Маршрут: Launch Site &rarr; Airfield</div>
-                    </div>
-                    <span class="indicator online"></span>
-                  </div>
-                  <div style="font-size:12px; color:var(--muted)">24 минуты назад</div>
+                  <div style="font-size:12px; color:var(--muted)">В наличии: 4 шт.</div>
                 </div>
               </div>
             `;
           }
 
-          // СТРАНИЦА: Настройки
+          // СОБЫТИЯ
+          function renderEventsPage(container) {
+            container.innerHTML = `
+              <div class="devices-grid">
+                <div class="device-card">
+                  <div class="device-header"><div><div class="device-title">🚢 Грузовой корабль (Cargo Ship)</div><div class="device-type">Вошел в территориальные воды</div></div><span class="indicator online"></span></div>
+                  <div style="font-size:12px; color:var(--muted)">8 минут назад</div>
+                </div>
+              </div>
+            `;
+          }
+
+          // НАСТРОЙКИ
           function renderSettingsPage(container) {
             container.innerHTML = `
               <div style="display:flex; flex-direction:column; gap:14px; width:100%; max-width:600px;">
                 <div class="device-card">
                   <div class="device-title">Уведомления Windows</div>
-                  <div class="device-type">Проверить получение тревоги рейда на рабочий стол</div>
-                  <button class="btn-primary" style="margin-top:10px" id="btn-test-notify">Отправить тестовое уведомление</button>
-                </div>
-                <div class="device-card">
-                  <div class="device-title">PWA Режим</div>
-                  <div class="device-type">RustLink можно установить как отдельное окно через меню браузера (⋮ -> Установить приложение)</div>
+                  <button class="btn-primary" style="margin-top:10px" onclick="AudioEngine.playAlarm(); showToast('Тестовое уведомление рейда отправлено!')">Тест тревоги</button>
                 </div>
               </div>
             `;
-
-            document.getElementById("btn-test-notify").addEventListener("click", () => {
-              if ("Notification" in window) {
-                Notification.requestPermission().then(p => {
-                  if (p === "granted") {
-                    new Notification("RustLink: ТРЕВОГА!", { body: "Сработал датчик рейда на главной базе (G14)!" });
-                  } else {
-                    showToast("Разрешите уведомления в браузере для теста.");
-                  }
-                });
-              }
-            });
           }
 
-          // Серверное модальное окно
+          // СЕРВЕРЫ
           function setupServerModal() {
             const modal = document.getElementById("server-modal");
-            const btnOpen = document.getElementById("btn-server-modal");
-            const btnClose = document.getElementById("btn-close-server-modal");
-            const btnAdd = document.getElementById("btn-add-server");
-
-            btnOpen.addEventListener("click", () => {
-              renderServerListModal();
+            document.getElementById("btn-server-modal").addEventListener("click", () => {
+              document.getElementById("modal-server-list").innerHTML = state.servers.map(s => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+                  <div><strong>${s.name}</strong><br><span style="font-size:12px; color:var(--muted)">${s.ip}:${s.port}</span></div>
+                  <button class="btn-primary" onclick="state.activeServerId=${s.id}; document.getElementById('current-server-name').textContent='${s.name}'; modal.classList.remove('active'); showToast('Сервер переключен: ${s.name}');">Подключить</button>
+                </div>
+              `).join("");
               modal.classList.add("active");
             });
-
-            btnClose.addEventListener("click", () => modal.classList.remove("active"));
-
-            btnAdd.addEventListener("click", () => {
-              const name = document.getElementById("inp-server-name").value.trim();
-              const ip = document.getElementById("inp-server-ip").value.trim();
-              const port = document.getElementById("inp-server-port").value.trim();
-
-              if (!name || !ip) {
-                showToast("Заполните название и IP адрес сервера!");
-                return;
-              }
-
-              state.servers.push({
-                id: Date.now(),
-                name,
-                ip,
-                port: port || 28082,
-                online: true,
-                players: "0/0"
-              });
-
-              showToast("Сервер добавлен в список!");
-              renderServerListModal();
-              document.getElementById("inp-server-name").value = "";
-              document.getElementById("inp-server-ip").value = "";
-            });
+            document.getElementById("btn-close-server-modal").addEventListener("click", () => modal.classList.remove("active"));
           }
-
-          function renderServerListModal() {
-            const list = document.getElementById("modal-server-list");
-            list.innerHTML = state.servers.map(s => `
-              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
-                <div>
-                  <strong style="display:block; font-size:14px;">${s.name}</strong>
-                  <span style="font-size:12px; color:var(--muted)">${s.ip}:${s.port}</span>
-                </div>
-                <button class="btn-primary" style="padding:6px 10px; font-size:12px;" onclick="selectServer(${s.id})">
-                  ${s.id === state.activeServerId ? "Выбран" : "Подключиться"}
-                </button>
-              </div>
-            `).join("");
-          }
-
-          window.selectServer = function(id) {
-            state.activeServerId = id;
-            const s = state.servers.find(x => x.id === id);
-            if (s) {
-              document.getElementById("current-server-name").textContent = s.name;
-              showToast(`Переключено на сервер: ${s.name}`);
-            }
-            document.getElementById("server-modal").classList.remove("active");
-          };
           EOF
 
           cat > site/manifest.json <<'EOF'
@@ -1231,33 +734,22 @@ jobs:
           }
           EOF
 
-      - name: Генерация иконки приложения
+      - name: Генерация иконки
         run: |
           python3 - <<'PY'
           import struct, zlib
-
           def chunk(name, data):
               return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
-
           for size in (192, 512):
               raw = bytearray()
               for y in range(size):
                   raw.append(0)
                   for x in range(size):
                       a, b = x / size, y / size
-                      letter = (0.28 < a < 0.38 and 0.2 < b < 0.8) or \
-                               (0.28 < a < 0.65 and 0.2 < b < 0.32) or \
-                               (0.28 < a < 0.65 and 0.46 < b < 0.58) or \
-                               (0.58 < a < 0.68 and 0.25 < b < 0.52) or \
-                               (0.50 < b < 0.80 and abs(a - (0.48 + (b - 0.50) * 0.75)) < 0.06)
+                      letter = (0.28 < a < 0.38 and 0.2 < b < 0.8) or (0.28 < a < 0.65 and 0.2 < b < 0.32) or (0.28 < a < 0.65 and 0.46 < b < 0.58) or (0.58 < a < 0.68 and 0.25 < b < 0.52) or (0.50 < b < 0.80 and abs(a - (0.48 + (b - 0.50) * 0.75)) < 0.06)
                       color = (255, 255, 255) if letter else (231, 111, 60)
                       raw.extend(color)
-
-              png = b"\x89PNG\r\n\x1a\n" + \
-                    chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)) + \
-                    chunk(b"IDAT", zlib.compress(bytes(raw))) + \
-                    chunk(b"IEND", b"")
-
+              png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(bytes(raw))) + chunk(b"IEND", b"")
               with open(f"site/icon-{size}.png", "wb") as f:
                   f.write(png)
           PY
