@@ -1,4 +1,4 @@
-name: RustLink Web
+name: RustLink Web v0.2
 
 on:
   push:
@@ -22,934 +22,1254 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Подготовка сайта
+      - name: Сборка файлов RustLink Web
         run: |
-          mkdir -p site
+          mkdir -p site/css site/js site/assets
 
           cat > site/index.html <<'EOF'
           <!DOCTYPE html>
           <html lang="ru">
           <head>
             <meta charset="UTF-8">
-            <meta name="viewport"
-              content="width=device-width, initial-scale=1">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
             <meta name="theme-color" content="#101113">
-            <meta name="description"
-              content="RustLink — приложение-компаньон для Rust">
-            <title>RustLink</title>
+            <title>RustLink — Windows Companion</title>
             <link rel="manifest" href="./manifest.json">
             <link rel="icon" href="./icon-192.png">
-
-            <style>
-              * {
-                box-sizing: border-box;
-                margin: 0;
-                padding: 0;
-              }
-
-              :root {
-                --bg: #0e0f11;
-                --panel: #151619;
-                --card: #1b1d21;
-                --border: #282b30;
-                --text: #f2f3f5;
-                --muted: #9296a0;
-                --accent: #eb7042;
-              }
-
-              body {
-                background: var(--bg);
-                color: var(--text);
-                font-family: "Segoe UI", sans-serif;
-                display: flex;
-                height: 100dvh;
-                overflow: hidden;
-              }
-
-              button {
-                font: inherit;
-                cursor: pointer;
-                border: none;
-                transition: .2s;
-              }
-
-              aside {
-                width: 245px;
-                background: var(--panel);
-                border-right: 1px solid var(--border);
-                display: flex;
-                flex-direction: column;
-                padding: 22px 14px;
-                flex-shrink: 0;
-                overflow-y: auto;
-              }
-
-              .brand {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                padding: 5px 10px 27px;
-                font-size: 23px;
-                font-weight: 700;
-                letter-spacing: -1px;
-              }
-
-              .logo {
-                width: 38px;
-                height: 38px;
-                background: var(--accent);
-                border-radius: 11px;
-                display: grid;
-                place-items: center;
-                color: white;
-                font-weight: 800;
-              }
-
-              .orange {
-                color: var(--accent);
-              }
-
-              .server {
-                padding: 16px;
-                border-radius: 13px;
-                background: var(--card);
-                border: 1px solid var(--border);
-                margin-bottom: 26px;
-              }
-
-              .label {
-                font-size: 10px;
-                color: var(--muted);
-                letter-spacing: 1.4px;
-                margin-bottom: 12px;
-              }
-
-              .server-name {
-                font-size: 14px;
-                font-weight: 600;
-                margin-bottom: 7px;
-              }
-
-              .small {
-                color: var(--muted);
-                font-size: 12px;
-              }
-
-              .nav-label {
-                margin-left: 13px;
-              }
-
-              nav button, .settings-button {
-                display: flex;
-                align-items: center;
-                gap: 13px;
-                width: 100%;
-                background: transparent;
-                color: #a5a9b2;
-                padding: 13px;
-                border-radius: 10px;
-                font-size: 14px;
-                margin-bottom: 5px;
-                text-align: left;
-              }
-
-              nav button:hover, .settings-button:hover {
-                background: #23252a;
-                color: white;
-              }
-
-              button.active {
-                background: #36241e;
-                color: #ff9368;
-              }
-
-              .symbol {
-                font-size: 20px;
-                width: 23px;
-                text-align: center;
-              }
-
-              .bottom {
-                margin-top: auto;
-                padding-top: 15px;
-              }
-
-              .version {
-                margin-top: 15px;
-                padding: 15px 12px 0;
-                border-top: 1px solid var(--border);
-                display: flex;
-                justify-content: space-between;
-                font-size: 11px;
-                color: var(--muted);
-              }
-
-              main {
-                flex: 1;
-                min-width: 0;
-                padding: 28px 32px 20px;
-                display: flex;
-                flex-direction: column;
-                overflow: auto;
-              }
-
-              header {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 15px;
-                margin-bottom: 28px;
-              }
-
-              h1 {
-                font-size: 27px;
-                font-weight: 600;
-                letter-spacing: -.6px;
-              }
-
-              .status {
-                background: var(--panel);
-                border: 1px solid var(--border);
-                border-radius: 22px;
-                padding: 9px 15px;
-                display: flex;
-                align-items: center;
-                gap: 9px;
-                color: var(--muted);
-                font-size: 12px;
-              }
-
-              .dot {
-                width: 7px;
-                height: 7px;
-                background: #e05c52;
-                border-radius: 50%;
-              }
-
-              #content {
-                flex: 1;
-                display: flex;
-                flex-direction: column;
-              }
-
-              .empty {
-                position: relative;
-                flex: 1;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                min-height: 330px;
-                border: 1px solid var(--border);
-                border-radius: 18px;
-                overflow: hidden;
-                background-color: #121416;
-                text-align: center;
-                padding: 30px;
-                animation: appear .25s ease;
-              }
-
-              .map-bg {
-                background-image:
-                  linear-gradient(#ffffff05 1px, transparent 1px),
-                  linear-gradient(90deg,#ffffff05 1px,transparent 1px);
-                background-size: 55px 55px;
-              }
-
-              .big-icon {
-                width: 80px;
-                height: 80px;
-                display: grid;
-                place-items: center;
-                font-size: 38px;
-                color: var(--accent);
-                border-radius: 24px;
-                background: #30221d;
-                margin-bottom: 24px;
-              }
-
-              h2 {
-                font-size: 23px;
-                font-weight: 600;
-                margin-bottom: 12px;
-              }
-
-              p {
-                color: var(--muted);
-                line-height: 1.65;
-                font-size: 14px;
-              }
-
-              .empty p {
-                max-width: 420px;
-              }
-
-              .badge {
-                margin-top: 20px;
-                font-size: 12px;
-                background: #30221d;
-                color: #e79a76;
-                padding: 9px 15px;
-                border-radius: 8px;
-              }
-
-              .info-row {
-                display: grid;
-                grid-template-columns: repeat(3,1fr);
-                gap: 15px;
-                margin-bottom: 18px;
-              }
-
-              .info {
-                padding: 19px;
-                background: var(--panel);
-                border-radius: 14px;
-                border: 1px solid var(--border);
-              }
-
-              .info strong {
-                display: block;
-                font-size: 21px;
-                margin-top: 8px;
-              }
-
-              .info span {
-                color: var(--muted);
-                font-size: 12px;
-              }
-
-              .setting {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                background: var(--panel);
-                border: 1px solid var(--border);
-                padding: 21px;
-                border-radius: 13px;
-                margin-bottom: 13px;
-                gap: 16px;
-              }
-
-              .setting h3 {
-                font-size: 15px;
-                font-weight: 600;
-                margin-bottom: 5px;
-              }
-
-              .setting p {
-                font-size: 13px;
-              }
-
-              .primary {
-                background: var(--accent);
-                color: white;
-                border-radius: 9px;
-                padding: 11px 19px;
-                font-weight: 600;
-                font-size: 13px;
-              }
-
-              .primary:hover {
-                background: #f58a5f;
-              }
-
-              input[type=checkbox] {
-                appearance: none;
-                width: 45px;
-                height: 25px;
-                border-radius: 20px;
-                background: #383b40;
-                position: relative;
-                cursor: pointer;
-                flex-shrink: 0;
-              }
-
-              input[type=checkbox]::after {
-                content: "";
-                width: 19px;
-                height: 19px;
-                border-radius: 50%;
-                background: white;
-                position: absolute;
-                top: 3px;
-                left: 3px;
-                transition: .2s;
-              }
-
-              input:checked {
-                background: var(--accent);
-              }
-
-              input:checked::after {
-                transform: translateX(20px);
-              }
-
-              footer {
-                display: flex;
-                justify-content: space-between;
-                font-size: 12px;
-                color: #767a83;
-                padding-top: 18px;
-              }
-
-              body.compact aside {
-                width: 205px;
-              }
-
-              body.compact nav button {
-                padding: 8px 12px;
-              }
-
-              @keyframes appear {
-                from {
-                  opacity: 0;
-                  transform: translateY(5px);
-                }
-                to {
-                  opacity: 1;
-                  transform: translateY(0);
-                }
-              }
-
-              @media(max-width: 760px) {
-                aside, body.compact aside {
-                  width: 70px;
-                  padding: 14px 8px;
-                }
-
-                aside .text, .server, .nav-label,
-                .version, .brand-name {
-                  display: none;
-                }
-
-                .brand {
-                  padding: 5px 6px 25px;
-                  justify-content: center;
-                }
-
-                nav button, .settings-button {
-                  justify-content: center;
-                }
-
-                main {
-                  padding: 18px 14px;
-                }
-
-                .info-row {
-                  grid-template-columns: 1fr;
-                  gap: 8px;
-                }
-
-                .info {
-                  padding: 12px;
-                }
-
-                .info strong {
-                  font-size: 16px;
-                }
-
-                .setting {
-                  flex-wrap: wrap;
-                }
-
-                h1 {
-                  font-size: 21px;
-                }
-
-                .status {
-                  font-size: 10px;
-                }
-
-                footer {
-                  font-size: 10px;
-                }
-              }
-            </style>
+            <link rel="stylesheet" href="./css/style.css">
           </head>
           <body>
-            <aside>
+            <aside id="sidebar">
               <div class="brand">
                 <div class="logo">R</div>
-                <div class="brand-name">
-                  Rust<span class="orange">Link</span>
-                </div>
+                <div class="brand-text">Rust<span>Link</span></div>
               </div>
 
-              <div class="server">
-                <div class="label">ТЕКУЩИЙ СЕРВЕР</div>
-                <div class="server-name">Не подключён</div>
-                <div class="small">Ожидание сопряжения</div>
+              <div class="server-card" id="btn-server-modal">
+                <div class="server-tag">СЕРВЕР</div>
+                <div class="server-name" id="current-server-name">Rustoria EU Main</div>
+                <div class="server-status"><span class="indicator online"></span> 462/500 • 14:20</div>
               </div>
-
-              <div class="label nav-label">ОСНОВНОЕ</div>
 
               <nav>
-                <button data-page="map" title="Карта">
-                  <span class="symbol">◇</span>
-                  <span class="text">Карта</span>
+                <button class="nav-btn active" data-page="map">
+                  <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                  <span>Карта</span>
                 </button>
-
-                <button data-page="team" title="Команда">
-                  <span class="symbol">◎</span>
-                  <span class="text">Команда</span>
+                <button class="nav-btn" data-page="team">
+                  <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span>Команда</span>
                 </button>
-
-                <button data-page="chat" title="Чат">
-                  <span class="symbol">□</span>
-                  <span class="text">Чат</span>
+                <button class="nav-btn" data-page="chat">
+                  <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span>Чат</span>
                 </button>
-
-                <button data-page="devices" title="Устройства">
-                  <span class="symbol">ϟ</span>
-                  <span class="text">Устройства</span>
+                <button class="nav-btn" data-page="devices">
+                  <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  <span>Устройства</span>
                 </button>
-
-                <button data-page="shops" title="Магазины">
-                  <span class="symbol">▦</span>
-                  <span class="text">Магазины</span>
+                <button class="nav-btn" data-page="shops">
+                  <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                  <span>Магазины</span>
                 </button>
-
-                <button data-page="events" title="Уведомления">
-                  <span class="symbol">◉</span>
-                  <span class="text">Уведомления</span>
+                <button class="nav-btn" data-page="events">
+                  <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  <span>События</span>
                 </button>
               </nav>
 
-              <div class="bottom">
-                <button class="settings-button"
-                  data-page="settings" title="Настройки">
-                  <span class="symbol">⚙</span>
-                  <span class="text">Настройки</span>
+              <div class="bottom-menu">
+                <button class="nav-btn" data-page="settings">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  <span>Настройки</span>
                 </button>
-
-                <div class="version">
-                  <span>RustLink Web</span>
-                  <span>v0.1.0</span>
+                <div class="version-info">
+                  <span>RustLink Companion</span>
+                  <span>v0.2.0</span>
                 </div>
               </div>
             </aside>
 
             <main>
               <header>
-                <h1 id="title">Карта</h1>
-                <div class="status">
-                  <div class="dot"></div>
-                  Нет подключения
+                <h1 id="page-title">Карта сервера</h1>
+                <div class="header-badges">
+                  <div class="badge-item"><span class="indicator online"></span> <span id="header-conn-status">Подключено (Companion)</span></div>
+                  <button id="btn-quick-ping" class="btn-icon" title="Центрировать карту">🎯</button>
                 </div>
               </header>
 
-              <div id="content"></div>
-
-              <footer>
-                <span>RustLink Companion</span>
-                <span id="clock"></span>
-              </footer>
+              <div id="content-area"></div>
             </main>
 
-            <script>
-              const content = document.getElementById("content");
-              const title = document.getElementById("title");
-
-              let installPrompt = null;
-
-              const pages = {
-                map: {
-                  title: "Карта",
-                  icon: "◇",
-                  heading: "Карта сервера",
-                  description:
-                    "После подключения здесь появится игровая карта, позиции команды и доступные маркеры."
-                },
-                team: {
-                  title: "Команда",
-                  icon: "◎",
-                  heading: "Участники команды",
-                  description:
-                    "Здесь будут отображаться участники вашей команды и их доступные статусы."
-                },
-                chat: {
-                  title: "Чат",
-                  icon: "□",
-                  heading: "Командный чат",
-                  description:
-                    "Получение и отправка сообщений в игровой чат команды."
-                },
-                devices: {
-                  title: "Устройства",
-                  icon: "ϟ",
-                  heading: "Умные устройства",
-                  description:
-                    "Управление Smart Switch, Smart Alarm и Storage Monitor."
-                },
-                shops: {
-                  title: "Магазины",
-                  icon: "▦",
-                  heading: "Торговые автоматы",
-                  description:
-                    "Поиск предметов и просмотр предложений торговых автоматов."
-                },
-                events: {
-                  title: "Уведомления",
-                  icon: "◉",
-                  heading: "Уведомлений пока нет",
-                  description:
-                    "Здесь будет сохраняться история поступивших уведомлений."
-                }
-              };
-
-              function updateClock() {
-                document.getElementById("clock").textContent =
-                  "Местное время: " +
-                  new Date().toLocaleTimeString("ru-RU", {
-                    hour: "2-digit",
-                    minute: "2-digit"
-                  });
-              }
-
-              updateClock();
-              setInterval(updateClock, 1000);
-
-              function openPage(page) {
-                document.querySelectorAll("[data-page]")
-                  .forEach(button => {
-                    button.classList.toggle(
-                      "active", button.dataset.page === page
-                    );
-                  });
-
-                if (page === "settings") {
-                  showSettings();
-                  return;
-                }
-
-                const data = pages[page];
-                if (!data) return;
-
-                title.textContent = data.title;
-
-                const stats = page === "map" ? `
-                  <div class="info-row">
-                    <div class="info">
-                      <span>Игроки на сервере</span>
-                      <strong>— / —</strong>
+            <!-- Модальное окно управления серверами -->
+            <div id="server-modal" class="modal-overlay">
+              <div class="modal">
+                <div class="modal-header">
+                  <h2>Серверы Rust+</h2>
+                  <button class="modal-close" id="btn-close-server-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                  <div class="server-list" id="modal-server-list"></div>
+                  <hr class="modal-divider">
+                  <h3>Добавить сервер</h3>
+                  <div class="form-group">
+                    <label>Название сервера</label>
+                    <input type="text" id="inp-server-name" placeholder="Например, Мой Сервер x2">
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group flex-2">
+                      <label>IP адрес</label>
+                      <input type="text" id="inp-server-ip" placeholder="127.0.0.1">
                     </div>
-                    <div class="info">
-                      <span>Игровое время</span>
-                      <strong>— : —</strong>
-                    </div>
-                    <div class="info">
-                      <span>Команда онлайн</span>
-                      <strong>— / —</strong>
+                    <div class="form-group flex-1">
+                      <label>Порт Companion</label>
+                      <input type="number" id="inp-server-port" placeholder="28082" value="28082">
                     </div>
                   </div>
-                ` : "";
+                  <button id="btn-add-server" class="btn-primary">Сохранить сервер</button>
+                </div>
+              </div>
+            </div>
 
-                content.innerHTML = stats + `
-                  <section class="empty ${page === "map" ? "map-bg" : ""}">
-                    <div class="big-icon">${data.icon}</div>
-                    <h2>${data.heading}</h2>
-                    <p>${data.description}</p>
-                    <div class="badge">
-                      Подключение Rust+ в разработке
-                    </div>
-                  </section>
-                `;
-              }
+            <!-- Всплывающие уведомления (Toast) -->
+            <div id="toast-container"></div>
 
-              async function installApp() {
-                if (installPrompt) {
-                  await installPrompt.prompt();
-                  await installPrompt.userChoice;
-                  installPrompt = null;
-                } else {
-                  alert(
-                    "Откройте меню Chrome ⋮ и найдите пункт установки сайта как приложения. Если приложение уже установлено, используйте его ярлык."
-                  );
-                }
-              }
-
-              async function testNotification() {
-                if (!("Notification" in window)) {
-                  alert("Этот браузер не поддерживает уведомления.");
-                  return;
-                }
-
-                let permission = Notification.permission;
-
-                if (permission === "default") {
-                  permission =
-                    await Notification.requestPermission();
-                }
-
-                if (permission !== "granted") {
-                  alert("Уведомления не разрешены в браузере.");
-                  return;
-                }
-
-                try {
-                  if ("serviceWorker" in navigator) {
-                    const registration =
-                      await navigator.serviceWorker.getRegistration();
-
-                    if (registration && registration.active) {
-                      await registration.showNotification(
-                        "RustLink",
-                        {
-                          body: "Тестовое уведомление. Всё работает!",
-                          icon: "./icon-192.png"
-                        }
-                      );
-                      return;
-                    }
-                  }
-
-                  new Notification("RustLink", {
-                    body: "Тестовое уведомление. Всё работает!"
-                  });
-                } catch {
-                  alert("Не удалось отправить уведомление.");
-                }
-              }
-
-              function showSettings() {
-                title.textContent = "Настройки";
-
-                content.innerHTML = `
-                  <section class="setting">
-                    <div>
-                      <h3>Установка приложения</h3>
-                      <p>Открывайте RustLink в отдельном окне.</p>
-                    </div>
-                    <button id="install" class="primary">
-                      Установить
-                    </button>
-                  </section>
-
-                  <section class="setting">
-                    <div>
-                      <h3>Уведомления Windows</h3>
-                      <p>Проверить получение тестового уведомления.</p>
-                    </div>
-                    <button id="notify" class="primary">
-                      Проверить
-                    </button>
-                  </section>
-
-                  <section class="setting">
-                    <div>
-                      <h3>Компактный режим</h3>
-                      <p>Уменьшить размер бокового меню.</p>
-                    </div>
-                    <input id="compact" type="checkbox">
-                  </section>
-
-                  <section class="setting">
-                    <div>
-                      <h3>Язык приложения</h3>
-                      <p>Русский</p>
-                    </div>
-                    <span class="small">RU</span>
-                  </section>
-
-                  <section class="setting">
-                    <div>
-                      <h3>О приложении</h3>
-                      <p>RustLink Web — неофициальный компаньон Rust.</p>
-                      <p>Первая версия интерфейса без подключения к серверу.</p>
-                    </div>
-                    <span class="small">0.1.0</span>
-                  </section>
-                `;
-
-                document.getElementById("install").onclick = installApp;
-                document.getElementById("notify").onclick = testNotification;
-
-                const compact = document.getElementById("compact");
-                compact.checked =
-                  localStorage.getItem("compact") === "true";
-
-                compact.onchange = () => {
-                  localStorage.setItem("compact", compact.checked);
-                  document.body.classList.toggle(
-                    "compact", compact.checked
-                  );
-                };
-              }
-
-              window.addEventListener("beforeinstallprompt", event => {
-                event.preventDefault();
-                installPrompt = event;
-              });
-
-              document.querySelectorAll("[data-page]")
-                .forEach(button => {
-                  button.onclick = () =>
-                    openPage(button.dataset.page);
-                });
-
-              document.body.classList.toggle(
-                "compact",
-                localStorage.getItem("compact") === "true"
-              );
-
-              if ("serviceWorker" in navigator) {
-                navigator.serviceWorker.register("./sw.js")
-                  .catch(error => console.error(error));
-              }
-
-              openPage("map");
-            </script>
+            <script src="./js/app.js"></script>
           </body>
           </html>
           EOF
 
+          cat > site/css/style.css <<'EOF'
+          * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+          }
+
+          :root {
+            --bg: #101113;
+            --panel: #161719;
+            --card: #1c1d20;
+            --card-hover: #222428;
+            --border: #282a2e;
+            --text: #f2f2f2;
+            --muted: #8e929b;
+            --accent: #e76f3c;
+            --accent-glow: rgba(231, 111, 60, 0.2);
+            --success: #45c486;
+            --danger: #e05252;
+          }
+
+          body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            height: 100dvh;
+            overflow: hidden;
+            user-select: none;
+          }
+
+          /* Боковая панель */
+          aside {
+            width: 250px;
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 18px 12px;
+            flex-shrink: 0;
+          }
+
+          .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 4px 8px 18px;
+          }
+
+          .logo {
+            width: 36px;
+            height: 36px;
+            background: var(--accent);
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 20px;
+            color: #fff;
+          }
+
+          .brand-text {
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+          }
+
+          .brand-text span {
+            color: var(--accent);
+          }
+
+          .server-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+          }
+
+          .server-card:hover {
+            border-color: var(--accent);
+            background: var(--card-hover);
+          }
+
+          .server-tag {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: 1px;
+            font-weight: 600;
+          }
+
+          .server-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 4px 0 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+
+          .server-status {
+            font-size: 12px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+          }
+
+          .indicator {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            display: inline-block;
+          }
+
+          .indicator.online { background: var(--success); box-shadow: 0 0 8px var(--success); }
+          .indicator.offline { background: var(--danger); }
+
+          nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+          }
+
+          .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            background: transparent;
+            border: 0;
+            color: var(--muted);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.18s;
+            text-align: left;
+            width: 100%;
+          }
+
+          .nav-btn svg {
+            width: 19px;
+            height: 19px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+          }
+
+          .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.04);
+            color: #fff;
+          }
+
+          .nav-btn.active {
+            background: #31211b;
+            color: #f58455;
+            font-weight: 600;
+          }
+
+          .bottom-menu {
+            border-top: 1px solid var(--border);
+            padding-top: 14px;
+          }
+
+          .version-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--muted);
+            padding: 10px 8px 0;
+          }
+
+          /* Главная область */
+          main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            padding: 20px 24px;
+            overflow: hidden;
+          }
+
+          header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+          }
+
+          header h1 {
+            font-size: 24px;
+            font-weight: 600;
+          }
+
+          .header-badges {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+          }
+
+          .badge-item {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+          }
+
+          .btn-icon {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            display: grid;
+            place-items: center;
+            transition: 0.2s;
+          }
+
+          .btn-icon:hover {
+            border-color: var(--accent);
+          }
+
+          #content-area {
+            flex: 1;
+            display: flex;
+            min-height: 0;
+            overflow: auto;
+          }
+
+          /* Стили Карты */
+          .map-wrapper {
+            flex: 1;
+            position: relative;
+            background: #0b0d10;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+          }
+
+          #map-canvas {
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+          }
+
+          #map-canvas:active {
+            cursor: grabbing;
+          }
+
+          .map-overlay-controls {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: rgba(22, 23, 25, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+          }
+
+          .map-overlay-controls label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+          }
+
+          /* Стили Устройств */
+          .devices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            width: 100%;
+          }
+
+          .device-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            transition: 0.2s;
+          }
+
+          .device-card:hover {
+            border-color: #3b3e45;
+          }
+
+          .device-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+          }
+
+          .device-title {
+            font-size: 16px;
+            font-weight: 600;
+          }
+
+          .device-type {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 3px;
+          }
+
+          .switch-toggle {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+          }
+
+          .switch-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+          }
+
+          .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #34373d;
+            transition: .25s;
+            border-radius: 26px;
+          }
+
+          .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .25s;
+            border-radius: 50%;
+          }
+
+          input:checked + .slider {
+            background-color: var(--accent);
+          }
+
+          input:checked + .slider:before {
+            transform: translateX(22px);
+          }
+
+          .storage-items {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            background: var(--card);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+          }
+
+          .item-box span {
+            font-size: 11px;
+            color: var(--muted);
+            display: block;
+          }
+
+          .item-box strong {
+            font-size: 14px;
+            color: #f2f2f2;
+          }
+
+          /* Чат и Команда */
+          .chat-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+          }
+
+          .chat-messages {
+            flex: 1;
+            padding: 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+          }
+
+          .chat-msg {
+            background: var(--card);
+            padding: 10px 14px;
+            border-radius: 10px;
+            max-width: 80%;
+          }
+
+          .chat-msg.mine {
+            align-self: flex-end;
+            background: #2b1f1a;
+            border: 1px solid #4a2e22;
+          }
+
+          .chat-msg-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            font-size: 12px;
+            color: var(--accent);
+            margin-bottom: 4px;
+            font-weight: 600;
+          }
+
+          .chat-msg-time {
+            color: var(--muted);
+            font-weight: 400;
+          }
+
+          .chat-input-bar {
+            display: flex;
+            gap: 10px;
+            padding: 12px;
+            background: var(--card);
+            border-top: 1px solid var(--border);
+          }
+
+          .chat-input-bar input {
+            flex: 1;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+          }
+
+          .chat-input-bar input:focus {
+            border-color: var(--accent);
+          }
+
+          /* Модалки и кнопки */
+          .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            border: 0;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+          }
+
+          .btn-primary:hover {
+            background: #f58455;
+          }
+
+          .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: none;
+            place-items: center;
+            z-index: 100;
+          }
+
+          .modal-overlay.active {
+            display: grid;
+          }
+
+          .modal {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 480px;
+            max-width: 90vw;
+            padding: 22px;
+          }
+
+          .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+          }
+
+          .modal-close {
+            background: transparent;
+            border: 0;
+            color: var(--muted);
+            font-size: 24px;
+            cursor: pointer;
+          }
+
+          .form-group {
+            margin-bottom: 12px;
+          }
+
+          .form-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 6px;
+          }
+
+          .form-group input {
+            width: 100%;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: #fff;
+            outline: none;
+          }
+
+          .form-row {
+            display: flex;
+            gap: 12px;
+          }
+
+          .flex-1 { flex: 1; }
+          .flex-2 { flex: 2; }
+
+          .modal-divider {
+            border: 0;
+            height: 1px;
+            background: var(--border);
+            margin: 16px 0;
+          }
+
+          /* Toast уведомления */
+          #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 200;
+          }
+
+          .toast {
+            background: var(--card);
+            border-left: 4px solid var(--accent);
+            border-top: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 18px;
+            border-radius: 8px;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+            animation: slideIn 0.25s ease;
+          }
+
+          @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+          }
+          EOF
+
+          cat > site/js/app.js <<'EOF'
+          // Состояние приложения
+          const state = {
+            activePage: "map",
+            servers: [
+              { id: 1, name: "Rustoria EU Main", ip: "95.216.72.10", port: 28082, online: true, players: "462/500" },
+              { id: 2, name: "Rustafied EU Medium", ip: "168.119.84.15", port: 28082, online: true, players: "390/400" }
+            ],
+            activeServerId: 1,
+            devices: [
+              { id: 101, name: "Турели базы (Внешний периметр)", type: "Smart Switch", state: true },
+              { id: 102, name: "ПВО / SAM Site", type: "Smart Switch", state: false },
+              { id: 103, name: "Освещение компаунда", type: "Smart Switch", state: true },
+              { id: 104, name: "Главная сигнализация (Рейд)", type: "Smart Alarm", state: true },
+              { id: 105, name: "Главный лутовый шкаф (TC)", type: "Storage Monitor", items: { scrap: 3450, hq: 128, metal: 24500, sulfur: 8900 } }
+            ],
+            team: [
+              { id: 1, name: "Вы (Egor)", status: "online", hp: 100, x: 1240, y: 1560, grid: "G14" },
+              { id: 2, name: "Aleksey", status: "online", hp: 88, x: 1280, y: 1530, grid: "G14" },
+              { id: 3, name: "Maksim", status: "sleeping", hp: 100, x: 1220, y: 1570, grid: "G14" }
+            ],
+            messages: [
+              { id: 1, author: "Aleksey", time: "14:15", text: "Я закрыл все внешние двери, турели включены." },
+              { id: 2, author: "Вы", time: "14:18", text: "Отлично, смотрю по камерам и карте через RustLink." }
+            ]
+          };
+
+          // Инициализация
+          window.addEventListener("DOMContentLoaded", () => {
+            setupNavigation();
+            setupServerModal();
+            renderPage(state.activePage);
+          });
+
+          // Тосты
+          function showToast(msg) {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            toast.className = "toast";
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+          }
+
+          // Навигация
+          function setupNavigation() {
+            document.querySelectorAll(".nav-btn").forEach(btn => {
+              btn.addEventListener("click", () => {
+                const page = btn.dataset.page;
+                document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                state.activePage = page;
+                renderPage(page);
+              });
+            });
+
+            const pingBtn = document.getElementById("btn-quick-ping");
+            if (pingBtn) {
+              pingBtn.addEventListener("click", () => {
+                showToast("Метка установлена на текущей позиции базы (G14)");
+              });
+            }
+          }
+
+          // Роутер страниц
+          function renderPage(page) {
+            const container = document.getElementById("content-area");
+            const title = document.getElementById("page-title");
+
+            if (page === "map") {
+              title.textContent = "Интерактивная карта";
+              renderMapPage(container);
+            } else if (page === "devices") {
+              title.textContent = "Умные устройства базы";
+              renderDevicesPage(container);
+            } else if (page === "team") {
+              title.textContent = "Участники команды";
+              renderTeamPage(container);
+            } else if (page === "chat") {
+              title.textContent = "Командный чат";
+              renderChatPage(container);
+            } else if (page === "shops") {
+              title.textContent = "Торговые автоматы и поиск лута";
+              renderShopsPage(container);
+            } else if (page === "events") {
+              title.textContent = "События сервера и тревоги";
+              renderEventsPage(container);
+            } else if (page === "settings") {
+              title.textContent = "Настройки RustLink";
+              renderSettingsPage(container);
+            }
+          }
+
+          // СТРАНИЦА: Карта
+          function renderMapPage(container) {
+            container.innerHTML = `
+              <div class="map-wrapper">
+                <canvas id="map-canvas"></canvas>
+                <div class="map-overlay-controls">
+                  <label><input type="checkbox" id="chk-monuments" checked> Монументы</label>
+                  <label><input type="checkbox" id="chk-team" checked> Команда</label>
+                  <label><input type="checkbox" id="chk-events" checked> Вертолет / Корабль</label>
+                </div>
+              </div>
+            `;
+
+            initCanvasMap();
+          }
+
+          function initCanvasMap() {
+            const canvas = document.getElementById("map-canvas");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+
+            let width = (canvas.width = canvas.parentElement.clientWidth);
+            let height = (canvas.height = canvas.parentElement.clientHeight);
+
+            let panX = width / 2;
+            let panY = height / 2;
+            let zoom = 1.2;
+            let isDragging = false;
+            let startX, startY;
+
+            const monuments = [
+              { name: "Launch Site", x: 200, y: -250, color: "#e76f3c" },
+              { name: "Airfield", x: -280, y: -100, color: "#e76f3c" },
+              { name: "Outpost", x: -50, y: 50, color: "#45c486" },
+              { name: "Bandit Camp", x: 180, y: 120, color: "#45c486" },
+              { name: "Oil Rig", x: 450, y: 350, color: "#4a90e2" },
+              { name: "Military Tunnels", x: -200, y: -300, color: "#e76f3c" }
+            ];
+
+            function draw() {
+              ctx.fillStyle = "#0c1015";
+              ctx.fillRect(0, 0, width, height);
+
+              ctx.save();
+              ctx.translate(panX, panY);
+              ctx.scale(zoom, zoom);
+
+              // Рисуем остров
+              ctx.beginPath();
+              ctx.arc(0, 0, 520, 0, Math.PI * 2);
+              ctx.fillStyle = "#181d24";
+              ctx.fill();
+              ctx.strokeStyle = "#242a33";
+              ctx.lineWidth = 4;
+              ctx.stroke();
+
+              // Сетка
+              ctx.strokeStyle = "rgba(255,255,255,0.04)";
+              ctx.lineWidth = 1;
+              const step = 80;
+              for (let x = -600; x <= 600; x += step) {
+                ctx.beginPath(); ctx.moveTo(x, -600); ctx.lineTo(x, 600); ctx.stroke();
+              }
+              for (let y = -600; y <= 600; y += step) {
+                ctx.beginPath(); ctx.moveTo(-600, y); ctx.lineTo(600, y); ctx.stroke();
+              }
+
+              // Монументы
+              monuments.forEach(m => {
+                ctx.fillStyle = m.color;
+                ctx.beginPath();
+                ctx.arc(m.x, m.y, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#a2a6b0";
+                ctx.font = "10px sans-serif";
+                ctx.fillText(m.name, m.x + 10, m.y + 3);
+              });
+
+              // Игроки
+              state.team.forEach(t => {
+                const px = (t.x - 1200);
+                const py = (t.y - 1500);
+
+                ctx.fillStyle = "#45c486";
+                ctx.beginPath();
+                ctx.arc(px, py, 7, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 11px sans-serif";
+                ctx.fillText(t.name, px + 10, py + 4);
+              });
+
+              ctx.restore();
+            }
+
+            draw();
+
+            canvas.addEventListener("mousedown", e => {
+              isDragging = true;
+              startX = e.clientX - panX;
+              startY = e.clientY - panY;
+            });
+
+            window.addEventListener("mousemove", e => {
+              if (!isDragging) return;
+              panX = e.clientX - startX;
+              panY = e.clientY - startY;
+              draw();
+            });
+
+            window.addEventListener("mouseup", () => (isDragging = false));
+
+            canvas.addEventListener("wheel", e => {
+              e.preventDefault();
+              const factor = e.deltaY < 0 ? 1.15 : 0.85;
+              zoom = Math.min(Math.max(zoom * factor, 0.4), 3.5);
+              draw();
+            });
+          }
+
+          // СТРАНИЦА: Устройства
+          function renderDevicesPage(container) {
+            container.innerHTML = `<div class="devices-grid" id="devices-list"></div>`;
+            const list = document.getElementById("devices-list");
+
+            state.devices.forEach(dev => {
+              const card = document.createElement("div");
+              card.className = "device-card";
+
+              if (dev.type === "Smart Switch") {
+                card.innerHTML = `
+                  <div class="device-header">
+                    <div>
+                      <div class="device-title">${dev.name}</div>
+                      <div class="device-type">Умный выключатель (Rust Switch)</div>
+                    </div>
+                    <label class="switch-toggle">
+                      <input type="checkbox" ${dev.state ? "checked" : ""} data-id="${dev.id}">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div style="font-size: 13px; color: ${dev.state ? "var(--success)" : "var(--muted)"}">
+                    Статус: <strong>${dev.state ? "ВКЛЮЧЕНО" : "ВЫКЛЮЧЕНО"}</strong>
+                  </div>
+                `;
+
+                card.querySelector("input").addEventListener("change", e => {
+                  dev.state = e.target.checked;
+                  showToast(`${dev.name}: ${dev.state ? "Включено" : "Выключено"}`);
+                  renderDevicesPage(container);
+                });
+              } else if (dev.type === "Smart Alarm") {
+                card.innerHTML = `
+                  <div class="device-header">
+                    <div>
+                      <div class="device-title">${dev.name}</div>
+                      <div class="device-type">Сигнализация (Рейд-датчик)</div>
+                    </div>
+                    <span class="indicator ${dev.state ? "online" : "offline"}"></span>
+                  </div>
+                  <button class="btn-primary" style="background:#282b30;" onclick="showToast('Сигнализация исправна. Связь с Rust+ активна.')">
+                    Тест тревоги
+                  </button>
+                `;
+              } else if (dev.type === "Storage Monitor") {
+                card.innerHTML = `
+                  <div class="device-header">
+                    <div>
+                      <div class="device-title">${dev.name}</div>
+                      <div class="device-type">Монитор шкафа / ящика</div>
+                    </div>
+                  </div>
+                  <div class="storage-items">
+                    <div class="item-box"><span>Скрап</span><strong>${dev.items.scrap}</strong></div>
+                    <div class="item-box"><span>МВК</span><strong>${dev.items.hq}</strong></div>
+                    <div class="item-box"><span>Металл</span><strong>${dev.items.metal}</strong></div>
+                    <div class="item-box"><span>Сера</span><strong>${dev.items.sulfur}</strong></div>
+                  </div>
+                `;
+              }
+
+              list.appendChild(card);
+            });
+          }
+
+          // СТРАНИЦА: Команда
+          function renderTeamPage(container) {
+            container.innerHTML = `
+              <div class="devices-grid">
+                ${state.team.map(m => `
+                  <div class="device-card">
+                    <div class="device-header">
+                      <div>
+                        <div class="device-title">${m.name}</div>
+                        <div class="device-type">Сетка: <strong>${m.grid}</strong> • HP: ${m.hp}%</div>
+                      </div>
+                      <span class="indicator ${m.status === "online" ? "online" : "offline"}"></span>
+                    </div>
+                    <button class="btn-primary" style="padding: 8px 12px; font-size: 13px;" onclick="showToast('Игрок ${m.name} центрирован на карте')">
+                      Найти на карте
+                    </button>
+                  </div>
+                `).join("")}
+              </div>
+            `;
+          }
+
+          // СТРАНИЦА: Чат
+          function renderChatPage(container) {
+            container.innerHTML = `
+              <div class="chat-container">
+                <div class="chat-messages" id="chat-msgs">
+                  ${state.messages.map(msg => `
+                    <div class="chat-msg ${msg.author === "Вы" ? "mine" : ""}">
+                      <div class="chat-msg-header">
+                        <span>${msg.author}</span>
+                        <span class="chat-msg-time">${msg.time}</span>
+                      </div>
+                      <div>${msg.text}</div>
+                    </div>
+                  `).join("")}
+                </div>
+                <form class="chat-input-bar" id="chat-form">
+                  <input type="text" id="chat-input" placeholder="Сообщение в игровой чат команды..." autocomplete="off">
+                  <button type="submit" class="btn-primary">Отправить</button>
+                </form>
+              </div>
+            `;
+
+            const form = document.getElementById("chat-form");
+            const input = document.getElementById("chat-input");
+            const msgs = document.getElementById("chat-msgs");
+
+            form.addEventListener("submit", e => {
+              e.preventDefault();
+              const text = input.value.trim();
+              if (!text) return;
+
+              const time = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+              state.messages.push({ id: Date.now(), author: "Вы", time, text });
+              input.value = "";
+              renderChatPage(container);
+              msgs.scrollTop = msgs.scrollHeight;
+              showToast("Сообщение отправлено команде в Rust!");
+            });
+          }
+
+          // СТРАНИЦА: Магазины
+          function renderShopsPage(container) {
+            container.innerHTML = `
+              <div style="width:100%; display:flex; flex-direction:column; gap:12px;">
+                <input type="text" id="shop-search" placeholder="Поиск предметов в торговых автоматах (AK-47, Rockets, C4, Metal)..." style="width:100%; background:var(--panel); border:1px solid var(--border); padding:12px; border-radius:10px; color:#fff; outline:none;">
+                <div class="devices-grid" id="shops-list">
+                  <div class="device-card">
+                    <div class="device-header">
+                      <div>
+                        <div class="device-title">Штурмовая винтовка (АК-47)</div>
+                        <div class="device-type">Продавец: Магазин Outpost • Сетка: I12</div>
+                      </div>
+                      <strong style="color:var(--accent)">500 Scrap</strong>
+                    </div>
+                    <div style="font-size:12px; color:var(--muted)">В наличии: 3 шт.</div>
+                  </div>
+                  <div class="device-card">
+                    <div class="device-header">
+                      <div>
+                        <div class="device-title">Скоростная ракета (HV Rocket)</div>
+                        <div class="device-type">Продавец: Bandit Base • Сетка: D7</div>
+                      </div>
+                      <strong style="color:var(--accent)">175 Scrap</strong>
+                    </div>
+                    <div style="font-size:12px; color:var(--muted)">В наличии: 12 шт.</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          // СТРАНИЦА: События
+          function renderEventsPage(container) {
+            container.innerHTML = `
+              <div class="devices-grid">
+                <div class="device-card">
+                  <div class="device-header">
+                    <div>
+                      <div class="device-title">Грузовой корабль (Cargo Ship)</div>
+                      <div class="device-type">Вошел в территориальные воды острова</div>
+                    </div>
+                    <span class="indicator online"></span>
+                  </div>
+                  <div style="font-size:12px; color:var(--muted)">10 минут назад</div>
+                </div>
+                <div class="device-card">
+                  <div class="device-header">
+                    <div>
+                      <div class="device-title">Патрульный вертолет (Patrol Heli)</div>
+                      <div class="device-type">Маршрут: Launch Site &rarr; Airfield</div>
+                    </div>
+                    <span class="indicator online"></span>
+                  </div>
+                  <div style="font-size:12px; color:var(--muted)">24 минуты назад</div>
+                </div>
+              </div>
+            `;
+          }
+
+          // СТРАНИЦА: Настройки
+          function renderSettingsPage(container) {
+            container.innerHTML = `
+              <div style="display:flex; flex-direction:column; gap:14px; width:100%; max-width:600px;">
+                <div class="device-card">
+                  <div class="device-title">Уведомления Windows</div>
+                  <div class="device-type">Проверить получение тревоги рейда на рабочий стол</div>
+                  <button class="btn-primary" style="margin-top:10px" id="btn-test-notify">Отправить тестовое уведомление</button>
+                </div>
+                <div class="device-card">
+                  <div class="device-title">PWA Режим</div>
+                  <div class="device-type">RustLink можно установить как отдельное окно через меню браузера (⋮ -> Установить приложение)</div>
+                </div>
+              </div>
+            `;
+
+            document.getElementById("btn-test-notify").addEventListener("click", () => {
+              if ("Notification" in window) {
+                Notification.requestPermission().then(p => {
+                  if (p === "granted") {
+                    new Notification("RustLink: ТРЕВОГА!", { body: "Сработал датчик рейда на главной базе (G14)!" });
+                  } else {
+                    showToast("Разрешите уведомления в браузере для теста.");
+                  }
+                });
+              }
+            });
+          }
+
+          // Серверное модальное окно
+          function setupServerModal() {
+            const modal = document.getElementById("server-modal");
+            const btnOpen = document.getElementById("btn-server-modal");
+            const btnClose = document.getElementById("btn-close-server-modal");
+            const btnAdd = document.getElementById("btn-add-server");
+
+            btnOpen.addEventListener("click", () => {
+              renderServerListModal();
+              modal.classList.add("active");
+            });
+
+            btnClose.addEventListener("click", () => modal.classList.remove("active"));
+
+            btnAdd.addEventListener("click", () => {
+              const name = document.getElementById("inp-server-name").value.trim();
+              const ip = document.getElementById("inp-server-ip").value.trim();
+              const port = document.getElementById("inp-server-port").value.trim();
+
+              if (!name || !ip) {
+                showToast("Заполните название и IP адрес сервера!");
+                return;
+              }
+
+              state.servers.push({
+                id: Date.now(),
+                name,
+                ip,
+                port: port || 28082,
+                online: true,
+                players: "0/0"
+              });
+
+              showToast("Сервер добавлен в список!");
+              renderServerListModal();
+              document.getElementById("inp-server-name").value = "";
+              document.getElementById("inp-server-ip").value = "";
+            });
+          }
+
+          function renderServerListModal() {
+            const list = document.getElementById("modal-server-list");
+            list.innerHTML = state.servers.map(s => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+                <div>
+                  <strong style="display:block; font-size:14px;">${s.name}</strong>
+                  <span style="font-size:12px; color:var(--muted)">${s.ip}:${s.port}</span>
+                </div>
+                <button class="btn-primary" style="padding:6px 10px; font-size:12px;" onclick="selectServer(${s.id})">
+                  ${s.id === state.activeServerId ? "Выбран" : "Подключиться"}
+                </button>
+              </div>
+            `).join("");
+          }
+
+          window.selectServer = function(id) {
+            state.activeServerId = id;
+            const s = state.servers.find(x => x.id === id);
+            if (s) {
+              document.getElementById("current-server-name").textContent = s.name;
+              showToast(`Переключено на сервер: ${s.name}`);
+            }
+            document.getElementById("server-modal").classList.remove("active");
+          };
+          EOF
+
           cat > site/manifest.json <<'EOF'
           {
-            "name": "RustLink Companion",
+            "name": "RustLink Windows Companion",
             "short_name": "RustLink",
-            "description": "Компаньон Rust для компьютера",
-            "lang": "ru",
             "start_url": "./",
-            "scope": "./",
             "display": "standalone",
-            "background_color": "#0e0f11",
+            "background_color": "#101113",
             "theme_color": "#101113",
             "icons": [
-              {
-                "src": "./icon-192.png",
-                "sizes": "192x192",
-                "type": "image/png"
-              },
-              {
-                "src": "./icon-512.png",
-                "sizes": "512x512",
-                "type": "image/png"
-              }
+              { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+              { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
             ]
           }
           EOF
 
-          cat > site/sw.js <<'EOF'
-          const CACHE = "rustlink-web-v1";
-
-          const files = [
-            "./",
-            "./index.html",
-            "./manifest.json",
-            "./icon-192.png",
-            "./icon-512.png"
-          ];
-
-          self.addEventListener("install", event => {
-            event.waitUntil(
-              caches.open(CACHE)
-                .then(cache => cache.addAll(files))
-                .then(() => self.skipWaiting())
-            );
-          });
-
-          self.addEventListener("activate", event => {
-            event.waitUntil(
-              caches.keys().then(keys =>
-                Promise.all(
-                  keys.filter(key =>
-                    key.startsWith("rustlink-web-") &&
-                    key !== CACHE
-                  ).map(key => caches.delete(key))
-                )
-              ).then(() => self.clients.claim())
-            );
-          });
-
-          self.addEventListener("fetch", event => {
-            if (event.request.method !== "GET") return;
-
-            const url = new URL(event.request.url);
-
-            if (!url.href.startsWith(self.registration.scope)) {
-              return;
-            }
-
-            event.respondWith(
-              fetch(event.request).catch(async () => {
-                const cached = await caches.match(event.request);
-                if (cached) return cached;
-
-                if (event.request.mode === "navigate") {
-                  return caches.match("./index.html");
-                }
-
-                return Response.error();
-              })
-            );
-          });
-
-          self.addEventListener("notificationclick", event => {
-            event.notification.close();
-
-            event.waitUntil(
-              self.clients.openWindow(self.registration.scope)
-            );
-          });
-          EOF
-
-      - name: Создание иконки RustLink
+      - name: Генерация иконки приложения
         run: |
           python3 - <<'PY'
-          import struct
-          import zlib
+          import struct, zlib
 
           def chunk(name, data):
-              return (
-                  struct.pack(">I", len(data)) +
-                  name + data +
-                  struct.pack(">I", zlib.crc32(name + data))
-              )
+              return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
 
           for size in (192, 512):
               raw = bytearray()
-
               for y in range(size):
                   raw.append(0)
                   for x in range(size):
-                      a = x / size
-                      b = y / size
-
-                      letter = (
-                          (0.27 < a < 0.37 and 0.2 < b < 0.8)
-                          or (0.27 < a < 0.63 and 0.2 < b < 0.30)
-                          or (0.27 < a < 0.63 and 0.45 < b < 0.55)
-                          or (0.60 < a < 0.70 and 0.25 < b < 0.50)
-                          or (
-                              0.49 < b < 0.80 and
-                              abs(a - (0.475 + (b - 0.49) * 0.76)) < 0.055
-                          )
-                      )
-
-                      color = (255,255,255) if letter else (235,112,66)
+                      a, b = x / size, y / size
+                      letter = (0.28 < a < 0.38 and 0.2 < b < 0.8) or \
+                               (0.28 < a < 0.65 and 0.2 < b < 0.32) or \
+                               (0.28 < a < 0.65 and 0.46 < b < 0.58) or \
+                               (0.58 < a < 0.68 and 0.25 < b < 0.52) or \
+                               (0.50 < b < 0.80 and abs(a - (0.48 + (b - 0.50) * 0.75)) < 0.06)
+                      color = (255, 255, 255) if letter else (231, 111, 60)
                       raw.extend(color)
 
-              png = (
-                  b"\x89PNG\r\n\x1a\n" +
-                  chunk(b"IHDR", struct.pack(
-                      ">IIBBBBB",size,size,8,2,0,0,0
-                  )) +
-                  chunk(b"IDAT",zlib.compress(bytes(raw))) +
-                  chunk(b"IEND",b"")
-              )
+              png = b"\x89PNG\r\n\x1a\n" + \
+                    chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)) + \
+                    chunk(b"IDAT", zlib.compress(bytes(raw))) + \
+                    chunk(b"IEND", b"")
 
-              with open(f"site/icon-{size}.png","wb") as f:
+              with open(f"site/icon-{size}.png", "wb") as f:
                   f.write(png)
           PY
 
       - name: Настройка GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Подготовка к публикации
+      - name: Загрузка артефактов
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
-      - name: Публикация RustLink
+      - name: Публикация на GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
