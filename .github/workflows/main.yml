@@ -37,7 +37,7 @@ jobs:
             <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
             <title>RustLink | Rust+ PC Companion</title>
             <meta name="theme-color" content="#101113">
-            <meta name="description" content="Удобный веб-компаньон Rust+ для ПК с кастомным управлением устройствами, картой и поиском игроков">
+            <meta name="description" content="Веб-компаньон Rust+ для ПК: карта, устройства, команда, чат и поиск игроков">
             <link rel="manifest" href="manifest.json">
             <style>
               :root {
@@ -507,7 +507,7 @@ jobs:
                 position: relative;
                 width: 100%;
                 height: 100%;
-                background: #0d1217;
+                background: #0a1622;
                 overflow: hidden;
               }
 
@@ -731,11 +731,11 @@ jobs:
             <div class="app-body">
               <!-- NAVIGATION SIDEBAR -->
               <aside>
-                <button class="nav-btn active" onclick="switchTab('devices', this)">
-                  <span class="icon">⚡</span> Устройства
-                </button>
-                <button class="nav-btn" onclick="switchTab('map', this)">
+                <button class="nav-btn active" onclick="switchTab('map', this)">
                   <span class="icon">🗺️</span> Карта
+                </button>
+                <button class="nav-btn" onclick="switchTab('devices', this)">
+                  <span class="icon">⚡</span> Устройства
                 </button>
                 <button class="nav-btn" onclick="switchTab('team', this)">
                   <span class="icon">👥</span> Команда
@@ -758,8 +758,23 @@ jobs:
               <!-- MAIN CONTENTS -->
               <main>
 
+                <!-- MAP TAB (START TAB) -->
+                <div id="tab-map" class="tab-content no-pad active">
+                  <div class="map-container">
+                    <canvas id="mapCanvas"></canvas>
+                    <div class="map-controls-panel">
+                      <span>Управление картой</span>
+                      <button class="btn-secondary" onclick="renderProceduralMap()">🎯 Центрировать</button>
+                      <label class="btn-secondary" style="cursor:pointer; text-align:center;">
+                        📁 Загрузить свою карту
+                        <input type="file" id="mapUploadInput" accept="image/*" style="display:none;" onchange="handleMapUpload(this)">
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
                 <!-- DEVICES TAB -->
-                <div id="tab-devices" class="tab-content active">
+                <div id="tab-devices" class="tab-content">
                   <div class="section-header">
                     <div>
                       <div class="section-title">⚡ Умные устройства</div>
@@ -786,21 +801,6 @@ jobs:
                   <!-- DEVICE LIST (DYNAMIC ROWS) -->
                   <div class="device-list" id="deviceListContainer">
                     <!-- Populated via JavaScript -->
-                  </div>
-                </div>
-
-                <!-- MAP TAB -->
-                <div id="tab-map" class="tab-content no-pad">
-                  <div class="map-container">
-                    <canvas id="mapCanvas"></canvas>
-                    <div class="map-controls-panel">
-                      <span>Управление картой</span>
-                      <button class="btn-secondary" onclick="resetMapZoom()">🎯 Центрировать</button>
-                      <label class="btn-secondary" style="cursor:pointer; text-align:center;">
-                        📁 Загрузить свою карту
-                        <input type="file" id="mapUploadInput" accept="image/*" style="display:none;" onchange="handleMapUpload(this)">
-                      </label>
-                    </div>
                   </div>
                 </div>
 
@@ -955,7 +955,7 @@ jobs:
                   <input type="hidden" id="modalDevId">
                   <div class="form-group">
                     <label>Название устройства</label>
-                    <input type="text" class="input-styled" id="modalDevName" placeholder="Например: Турели двор, Свет, ПВО">
+                    <input type="text" class="input-styled" id="modalDevName" placeholder="Например: Турели, Свет, ПВО">
                   </div>
                   <div class="form-group">
                     <label>Тип устройства</label>
@@ -978,7 +978,7 @@ jobs:
             </div>
 
             <script>
-              /* AUDIO ENGINE */
+              /* AUDIO SYNTHESIZER (In-browser oscillators) */
               const AudioEngine = {
                 ctx: null,
                 init() {
@@ -1035,48 +1035,50 @@ jobs:
                 if (target) target.classList.add('active');
                 if (btn) btn.classList.add('active');
                 if (tabId === 'map') {
-                  setTimeout(renderProceduralMap, 50);
+                  renderProceduralMap();
                 }
               }
 
               /* DEVICE MANAGEMENT SYSTEM */
               const DEFAULT_DEVICES = [
-                { id: 'dev-1', name: 'Турели', type: 'switch', active: true, entityId: '7482910' }
+                { id: 'dev-1', name: 'Турели', type: 'switch', active: false, entityId: '7482910' }
               ];
 
               let userDevices = [];
 
               function loadDevices() {
-                const stored = localStorage.getItem('rustlink_user_devices');
-                if (stored) {
-                  try {
+                try {
+                  const stored = localStorage.getItem('rustlink_user_devices');
+                  if (stored) {
                     userDevices = JSON.parse(stored);
-                  } catch(e) {
+                  } else {
                     userDevices = DEFAULT_DEVICES;
                   }
-                } else {
+                } catch(e) {
                   userDevices = DEFAULT_DEVICES;
                 }
                 renderDeviceList();
               }
 
               function saveDevicesToStorage() {
-                localStorage.setItem('rustlink_user_devices', JSON.stringify(userDevices));
+                try {
+                  localStorage.setItem('rustlink_user_devices', JSON.stringify(userDevices));
+                } catch(e) {}
               }
 
               function renderDeviceList() {
                 const container = document.getElementById('deviceListContainer');
                 if (!container) return;
 
-                if (userDevices.length === 0) {
+                if (!userDevices || userDevices.length === 0) {
                   container.innerHTML = `
                     <div style="text-align: center; padding: 40px 20px; background: var(--bg-panel); border: 1px dashed var(--border-color); border-radius: 12px;">
                       <div style="font-size: 32px; margin-bottom: 8px;">🔌</div>
                       <h4 style="margin-bottom: 6px;">Нет подключенных устройств</h4>
                       <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
-                        Нажмите кнопку ниже, чтобы добавить свой выключатель турелей
+                        Нажмите кнопку ниже, чтобы подключить выключатель «Турели»
                       </p>
-                      <button class="btn-primary" onclick="openAddDeviceModal()">+ Добавить выключатель</button>
+                      <button class="btn-primary" onclick="openAddDeviceModal()">+ Добавить устройство</button>
                     </div>
                   `;
                   return;
@@ -1113,7 +1115,7 @@ jobs:
                           <div class="device-name">${escapeHtml(dev.name)}</div>
                           <div class="device-meta">
                             <span>${typeLabel}</span>
-                            ${dev.entityId ? `<span>• ID: ${dev.entityId}</span>` : ''}
+                            ${dev.entityId ? `<span>• ID: ${escapeHtml(dev.entityId)}</span>` : ''}
                           </div>
                         </div>
                       </div>
@@ -1128,8 +1130,10 @@ jobs:
               }
 
               function escapeHtml(text) {
-                const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-                return text.replace(/[&<>"']/g, m => map[m]);
+                if (!text) return '';
+                return String(text).replace(/[&<>"']/g, m => ({
+                  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+                }[m]));
               }
 
               function toggleDevice(id) {
@@ -1152,7 +1156,7 @@ jobs:
               }
 
               function clearAllDevices() {
-                if (confirm('Удалить все устройства из списка? Вы сможете добавить свои новые.')) {
+                if (confirm('Очистить список устройств?')) {
                   userDevices = [];
                   saveDevicesToStorage();
                   renderDeviceList();
@@ -1218,31 +1222,24 @@ jobs:
                 renderDeviceList();
               }
 
-              /* CRASH-PROOF MAP CANVAS RENDERER */
+              /* SAFE PROCEDURAL MAP CANVAS RENDERER */
               function renderProceduralMap() {
                 const canvas = document.getElementById('mapCanvas');
                 if (!canvas || !canvas.parentElement) return;
 
-                // Protect against 0x0 hidden dimension freezes
-                const pW = canvas.parentElement.clientWidth;
-                const pH = canvas.parentElement.clientHeight;
-                if (!pW || !pH || pW < 50 || pH < 50) return;
-
-                canvas.width = pW;
-                canvas.height = pH;
+                const w = canvas.parentElement.clientWidth || 800;
+                const h = canvas.parentElement.clientHeight || 600;
+                canvas.width = w;
+                canvas.height = h;
 
                 const ctx = canvas.getContext('2d');
-                const w = canvas.width;
-                const h = canvas.height;
 
                 // Ocean background
                 ctx.fillStyle = '#0a1622';
                 ctx.fillRect(0, 0, w, h);
 
-                // Island
+                // Island gradient
                 const islandR = Math.min(w, h) * 0.42;
-                if (islandR <= 10) return;
-
                 const cx = w / 2;
                 const cy = h / 2;
 
@@ -1256,21 +1253,23 @@ jobs:
                 ctx.arc(cx, cy, islandR, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Safe Grid lines (strictly guarded against step 0)
-                const cellSize = Math.max(30, Math.floor(islandR / 4));
+                // Safe Fixed-Iteration Grid Lines (runs strictly 8 times - never freezes)
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
                 ctx.lineWidth = 1;
+                const gridSteps = 8;
+                const stepLen = (islandR * 2) / gridSteps;
 
-                for (let x = cx - islandR; x <= cx + islandR; x += cellSize) {
+                for (let i = 0; i <= gridSteps; i++) {
+                  const lineX = (cx - islandR) + (i * stepLen);
                   ctx.beginPath();
-                  ctx.moveTo(x, cy - islandR);
-                  ctx.lineTo(x, cy + islandR);
+                  ctx.moveTo(lineX, cy - islandR);
+                  ctx.lineTo(lineX, cy + islandR);
                   ctx.stroke();
-                }
-                for (let y = cy - islandR; y <= cy + islandR; y += cellSize) {
+
+                  const lineY = (cy - islandR) + (i * stepLen);
                   ctx.beginPath();
-                  ctx.moveTo(cx - islandR, y);
-                  ctx.lineTo(cx + islandR, y);
+                  ctx.moveTo(cx - islandR, lineY);
+                  ctx.lineTo(cx + islandR, lineY);
                   ctx.stroke();
                 }
 
@@ -1279,7 +1278,7 @@ jobs:
                 drawMapMonument(ctx, cx + 50, cy + 40, 'Outpost', '🛡️');
                 drawMapMonument(ctx, cx - 70, cy + 80, 'Airfield', '✈️');
 
-                // Player icon
+                // Player Icon
                 ctx.fillStyle = '#22c55e';
                 ctx.beginPath();
                 ctx.arc(cx + 10, cy + 15, 6, 0, Math.PI * 2);
@@ -1295,10 +1294,6 @@ jobs:
                 ctx.fillStyle = '#E76F3C';
                 ctx.font = '12px sans-serif';
                 ctx.fillText(icon + ' ' + name, x - 20, y + 4);
-              }
-
-              function resetMapZoom() {
-                renderProceduralMap();
               }
 
               function handleMapUpload(input) {
@@ -1376,8 +1371,10 @@ jobs:
               function saveSettings() {
                 const sId = document.getElementById('cfgSteamId').value;
                 const token = document.getElementById('cfgPlayerToken').value;
-                localStorage.setItem('rustlink_steamid', sId);
-                localStorage.setItem('rustlink_token', token);
+                try {
+                  localStorage.setItem('rustlink_steamid', sId);
+                  localStorage.setItem('rustlink_token', token);
+                } catch(e) {}
                 alert('Настройки RustLink успешно сохранены!');
               }
 
@@ -1399,15 +1396,11 @@ jobs:
                 });
               }
 
-              /* INITIALIZATION (FAST & SAFE) */
+              /* INITIALIZATION */
               window.addEventListener('load', () => {
                 loadDevices();
-                window.addEventListener('resize', () => {
-                  const mapTab = document.getElementById('tab-map');
-                  if (mapTab && mapTab.classList.contains('active')) {
-                    renderProceduralMap();
-                  }
-                });
+                renderProceduralMap();
+                window.addEventListener('resize', renderProceduralMap);
               });
             </script>
           </body>
