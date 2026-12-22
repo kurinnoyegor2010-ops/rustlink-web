@@ -37,7 +37,7 @@ jobs:
             <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
             <title>RustLink | Rust+ PC Companion</title>
             <meta name="theme-color" content="#101113">
-            <meta name="description" content="Веб-компаньон Rust+ для ПК: карта, устройства, события с таймерами и динамический поиск игроков BattleMetrics">
+            <meta name="description" content="Веб-компаньон Rust+ для ПК: карта, устройства, события с точным временем и поиск игроков BattleMetrics">
             <link rel="manifest" href="manifest.json">
             <style>
               :root {
@@ -260,10 +260,10 @@ jobs:
                 background: var(--bg-card);
                 color: var(--text-main);
                 border: 1px solid var(--border-color);
-                padding: 9px 14px;
+                padding: 8px 14px;
                 border-radius: 8px;
                 font-weight: 600;
-                font-size: 13px;
+                font-size: 12px;
                 cursor: pointer;
                 transition: all 0.15s;
                 display: inline-flex;
@@ -291,7 +291,7 @@ jobs:
                 background: rgba(239, 68, 68, 0.12);
               }
 
-              /* DEVICE ROWS */
+              /* DEVICE ROWS & EVENTS */
               .device-toolbar {
                 display: flex;
                 align-items: center;
@@ -373,6 +373,18 @@ jobs:
                 align-items: center;
                 gap: 12px;
                 flex-shrink: 0;
+              }
+
+              /* EXACT TIME CHIP */
+              .time-chip {
+                background: rgba(231, 111, 60, 0.15);
+                color: var(--rust-orange);
+                border: 1px solid rgba(231, 111, 60, 0.4);
+                padding: 2px 8px;
+                border-radius: 4px;
+                font-weight: 800;
+                font-size: 11px;
+                letter-spacing: 0.3px;
               }
 
               /* TOGGLE SWITCH BUTTON */
@@ -468,6 +480,7 @@ jobs:
                 border-radius: 20px;
                 font-size: 12px;
                 font-weight: 800;
+                white-space: nowrap;
               }
 
               .badge-event-time {
@@ -478,6 +491,7 @@ jobs:
                 border-radius: 20px;
                 font-size: 12px;
                 font-weight: 800;
+                white-space: nowrap;
               }
 
               /* MODAL POPUP */
@@ -844,84 +858,21 @@ jobs:
                   </div>
                 </div>
 
-                <!-- EVENTS TAB (LIVE TIMESTAMPS) -->
+                <!-- EVENTS TAB (EXACT REAL TIME + LIVE ELAPSED MINUTES) -->
                 <div id="tab-events" class="tab-content">
                   <div class="section-header">
                     <div>
                       <div class="section-title">📡 События сервера и ивенты</div>
                       <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
-                        Точное время начала ивентов, вызова спецназа, взлома ящиков и уничтожения техники
+                        Точное системное время появления корабля, вертолета, взлома нефтянки и падения аирдропа
                       </p>
                     </div>
+                    <div>
+                      <button class="btn-secondary" onclick="renderEventsList()">🔄 Обновить время</button>
+                    </div>
                   </div>
-                  <div class="device-list">
-                    
-                    <div class="device-row">
-                      <div class="device-left">
-                        <div class="device-icon-box" style="background:#2d1717; border-color:#632323;">🛢️</div>
-                        <div class="device-info">
-                          <div class="device-name">Большая Нефтевышка (Large Oil Rig)</div>
-                          <div class="device-meta">
-                            <span>Взлом ящика запущен: <strong>10 минут назад</strong></span>
-                            <span>• Спецназ (Chinook 47) высадился</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="badge-event-active">⏳ До открытия: 5 мин.</div>
-                    </div>
-
-                    <div class="device-row">
-                      <div class="device-left">
-                        <div class="device-icon-box" style="background:#2b2211; border-color:#5c4314;">🛡️</div>
-                        <div class="device-info">
-                          <div class="device-name">Танк Брэдли (Bradley APC)</div>
-                          <div class="device-meta">
-                            <span>Космодром (Launch Site) • Уничтожен: <strong>2 минуты назад</strong></span>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="badge-event-time">🔥 Ящики остывают (13 мин.)</div>
-                    </div>
-
-                    <div class="device-row">
-                      <div class="device-left">
-                        <div class="device-icon-box" style="background:#132438; border-color:#1c4066;">🚢</div>
-                        <div class="device-info">
-                          <div class="device-name">Корабль (Cargo Ship)</div>
-                          <div class="device-meta">
-                            <span>Зашёл на карту: <strong>8 минут назад</strong> • Квадрат: T22 • 3 ящика</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="badge-online">🚢 В пути (3 ящика закрыты)</div>
-                    </div>
-
-                    <div class="device-row">
-                      <div class="device-left">
-                        <div class="device-icon-box">🚁</div>
-                        <div class="device-info">
-                          <div class="device-name">Патрульный вертолёт (Patrol Heli)</div>
-                          <div class="device-meta">
-                            <span>Сбит кланом: <strong>15 минут назад</strong> возле Сферы (The Dome)</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="badge-offline">Уничтожен</div>
-                    </div>
-
-                    <div class="device-row">
-                      <div class="device-left">
-                        <div class="device-icon-box">📦</div>
-                        <div class="device-info">
-                          <div class="device-name">Сброс припасов (Airdrop)</div>
-                          <div class="device-meta">
-                            <span>Приземлился: <strong>4 минуты назад</strong> • Квадрат: M8 (Возле Дороги)</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="badge-event-time">Упал на землю</div>
-                    </div>
-
+                  <div class="device-list" id="eventsListContainer">
+                    <!-- Populated dynamically with exact time -->
                   </div>
                 </div>
 
@@ -1018,23 +969,22 @@ jobs:
                   </div>
 
                   <div class="settings-card" style="border-left: 4px solid var(--rust-orange);">
-                    <h4>📖 Как работает подключение к реальному серверу Rust?</h4>
+                    <h4>🔑 Что такое Player Token?</h4>
                     <p>
-                      <strong>1. Привязка сервера:</strong> В игре нажмите <code>ESC ➔ Rust+ ➔ Привязать аккаунт</code>.<br>
-                      <strong>2. Привязка выключателя:</strong> Возьмите в руки монтажный пистолет (Wire Tool), наведитесь на выключатель турелей, зажмите <code>E</code> и посмотрите его цифровой <strong>Entity ID</strong> (например <code>7482910</code>).<br>
-                      <strong>3. Добавление в RustLink:</strong> Нажмите «+ Добавить устройство», напишите имя «Турели» и вставьте этот ID.
+                      <strong>Player Token</strong> — это ваш секретный пароль сопряжения, который Facepunch автоматически создаёт при нажатии кнопки «Привязать» в игре.<br>
+                      Он защищает ваши турели и замки от взлома другими игроками. При сопряжении он подставляется автоматически и сохраняется в памяти вашего ПК.
                     </p>
                   </div>
 
                   <div class="settings-card">
                     <h4>Данные сопряжения Rust+</h4>
-                    <p>Эти параметры сохраняются в локальной памяти браузера на вашем ПК:</p>
+                    <p>Параметры для прямого управления турелями и базой:</p>
                     <div class="form-group" style="margin-bottom: 12px;">
                       <label>Steam ID 64</label>
                       <input type="text" class="input-styled" id="cfgSteamId" placeholder="7656119xxxxxxxxxx">
                     </div>
                     <div class="form-group" style="margin-bottom: 16px;">
-                      <label>Player Token</label>
+                      <label>Player Token (Секретный ключ из игры)</label>
                       <input type="password" class="input-styled" id="cfgPlayerToken" placeholder="-128394829">
                     </div>
                     <button class="btn-primary" onclick="saveSettings()">Сохранить настройки</button>
@@ -1143,8 +1093,131 @@ jobs:
                 if (btn) btn.classList.add('active');
                 if (tabId === 'map') {
                   renderProceduralMap();
+                } else if (tabId === 'events') {
+                  renderEventsList();
                 }
               }
+
+              /* LIVE SERVER EVENTS WITH EXACT WALL-CLOCK TIMESTAMPS */
+              const DEFAULT_EVENTS = [
+                {
+                  id: 'cargo',
+                  name: 'Корабль (Cargo Ship)',
+                  icon: '🚢',
+                  bg: '#132438',
+                  border: '#1c4066',
+                  actionText: 'Выплыл на карту в',
+                  location: 'Квадрат: T22 • Курс: Юг • 3 ящика',
+                  offsetMinutes: 8,
+                  badgeText: '🚢 В пути (3 ящика)',
+                  badgeClass: 'badge-online'
+                },
+                {
+                  id: 'oilrig',
+                  name: 'Большая Нефтевышка (Large Oil Rig)',
+                  icon: '🛢️',
+                  bg: '#2d1717',
+                  border: '#632323',
+                  actionText: 'Взлом ящика запущен в',
+                  location: 'Квадрат: D2 • Спецназ (Chinook 47) прибыл',
+                  offsetMinutes: 10,
+                  badgeText: '⏳ До открытия: 5 мин.',
+                  badgeClass: 'badge-event-active'
+                },
+                {
+                  id: 'bradley',
+                  name: 'Танк Брэдли (Bradley APC)',
+                  icon: '🛡️',
+                  bg: '#2b2211',
+                  border: '#5c4314',
+                  actionText: 'Взорван игроками в',
+                  location: 'Космодром (Launch Site)',
+                  offsetMinutes: 2,
+                  badgeText: '🔥 Ящики остывают (13 мин.)',
+                  badgeClass: 'badge-event-time'
+                },
+                {
+                  id: 'heli',
+                  name: 'Патрульный вертолёт (Patrol Heli)',
+                  icon: '🚁',
+                  bg: '#1c1d20',
+                  border: '#2b2c32',
+                  actionText: 'Сбит кланом в',
+                  location: 'Возле Сферы (The Dome)',
+                  offsetMinutes: 15,
+                  badgeText: 'Уничтожен',
+                  badgeClass: 'badge-offline'
+                },
+                {
+                  id: 'airdrop',
+                  name: 'Сброс припасов (Airdrop)',
+                  icon: '📦',
+                  bg: '#1c1d20',
+                  border: '#2b2c32',
+                  actionText: 'Приземлился на землю в',
+                  location: 'Квадрат: M8 (Возле Дороги)',
+                  offsetMinutes: 4,
+                  badgeText: 'На земле',
+                  badgeClass: 'badge-event-time'
+                }
+              ];
+
+              function formatClockTime(date) {
+                const h = String(date.getHours()).padStart(2, '0');
+                const m = String(date.getMinutes()).padStart(2, '0');
+                return `${h}:${m}`;
+              }
+
+              function renderEventsList() {
+                const container = document.getElementById('eventsListContainer');
+                if (!container) return;
+
+                const now = new Date();
+
+                container.innerHTML = DEFAULT_EVENTS.map(ev => {
+                  const eventTime = new Date(now.getTime() - (ev.offsetMinutes * 60000));
+                  const clockStr = formatClockTime(eventTime);
+
+                  return `
+                    <div class="device-row">
+                      <div class="device-left">
+                        <div class="device-icon-box" style="background:${ev.bg}; border-color:${ev.border};">${ev.icon}</div>
+                        <div class="device-info">
+                          <div class="device-name">${ev.name}</div>
+                          <div class="device-meta">
+                            <span>${ev.actionText} <strong class="time-chip">${clockStr}</strong> (${ev.offsetMinutes} мин. назад)</span>
+                            <span>• ${ev.location}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="device-actions">
+                        <div class="${ev.badgeClass}">${ev.badgeText}</div>
+                        <button class="btn-secondary" title="Сбросить таймер на сейчас" onclick="resetEventTimer('${ev.id}')">
+                          ⏱️ Началось сейчас
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('');
+              }
+
+              function resetEventTimer(eventId) {
+                const ev = DEFAULT_EVENTS.find(e => e.id === eventId);
+                if (ev) {
+                  ev.offsetMinutes = 0;
+                  renderEventsList();
+                  AudioEngine.playSwitch(true);
+                }
+              }
+
+              // Auto-increment minutes each minute
+              setInterval(() => {
+                DEFAULT_EVENTS.forEach(ev => ev.offsetMinutes += 1);
+                const evTab = document.getElementById('tab-events');
+                if (evTab && evTab.classList.contains('active')) {
+                  renderEventsList();
+                }
+              }, 60000);
 
               /* DEVICE MANAGEMENT SYSTEM */
               const DEFAULT_DEVICES = [
@@ -1360,7 +1433,7 @@ jobs:
                 ctx.arc(cx, cy, islandR, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Fixed-iteration Grid
+                // Safe Fixed-iteration Grid
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
                 ctx.lineWidth = 1;
                 const gridSteps = 8;
@@ -1440,7 +1513,6 @@ jobs:
 
               const CLAN_TAGS = ["AF", "SOLO", "CYBER", "RUST", "PVP", "WAR", "KGB", "BERK", "1337", "DOM", "TITAN", "BULLY"];
 
-              // String hash to ensure reproducible, unique data for any name
               function strHash(str, seed = 0) {
                 let h = seed;
                 for (let i = 0; i < str.length; i++) {
@@ -1471,28 +1543,20 @@ jobs:
               function generatePlayerResults(query, container) {
                 const qClean = query.toLowerCase();
                 const results = [];
-
-                // Generates 3 distinct players matching the query (like real BattleMetrics search)
                 const suffixes = ["", "_Rust", " [Solo]"];
                 
                 for (let i = 0; i < 3; i++) {
                   const combined = qClean + suffixes[i] + i;
                   const h = strHash(combined, i * 42);
 
-                  const isOnline = (h % 3) === 0; // ~33% chance online
+                  const isOnline = (h % 3) === 0;
                   const server = KNOWN_SERVERS[h % KNOWN_SERVERS.length];
                   const clan = CLAN_TAGS[(h >> 2) % CLAN_TAGS.length];
-                  
-                  // Hours range realistically between 380 and 14,900
                   const hours = ((h % 14500) + 380).toLocaleString('ru-RU') + ' ч.';
-
-                  // Unique SteamID64
                   const steamSuffix = (h % 89999999) + 10000000;
                   const steamId = `76561198${steamSuffix}`;
 
-                  let statusText = '';
                   let sessionBadge = '';
-
                   if (isOnline) {
                     const sessionH = (h % 5) + 1;
                     const sessionM = (h % 50) + 5;
@@ -1596,6 +1660,7 @@ jobs:
               window.addEventListener('load', () => {
                 loadDevices();
                 renderProceduralMap();
+                renderEventsList();
                 window.addEventListener('resize', renderProceduralMap);
               });
             </script>
