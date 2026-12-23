@@ -5,42 +5,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RustLink — PC PRO</title>
 <style>
-:root{--bg:#101113;--side:#161719;--card:#1c1d20;--bd:#2a2c32;--ac:#E76F3C;--tx:#F2F2F2;--mu:#8f95a1;--gn:#2ecc71}
+:root{
+  --bg:#101113;--side:#141517;--card:#1c1d20;--bd:#26282e;
+  --ac:#E76F3C;--tx:#F2F2F2;--mu:#8a909d;--gn:#2ecc71;--rd:#e74c3c
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{height:100vh;overflow:hidden;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{
+  height:100vh;overflow:hidden;background:var(--bg);color:var(--tx);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif
+}
 button,input,select{font:inherit}
-header{height:52px;background:var(--side);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 18px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
-.rp{background:linear-gradient(135deg,#ee7b49,#c44d1e);padding:4px 8px;border-radius:6px;font-size:12px}
+header{
+  height:52px;background:var(--side);border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:space-between;padding:0 18px;flex-shrink:0
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px}
+.rp{background:linear-gradient(135deg,#ee7b49,#c44d1e);padding:4px 8px;border-radius:6px;font-size:12px;color:#fff}
 .pro{font-size:10px;color:var(--ac);border:1px solid rgba(231,111,60,.4);padding:2px 6px;border-radius:4px}
 .pill{font-size:12px;color:#cfd3dc;background:#101114;border:1px solid var(--bd);padding:5px 12px;border-radius:20px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gn);margin-right:7px}
 .shell{display:flex;height:calc(100vh - 52px)}
-nav{width:215px;flex-shrink:0;background:var(--side);border-right:1px solid var(--bd);padding:12px 8px;display:flex;flex-direction:column;gap:4px}
-.nav-btn{background:transparent;border:1px solid transparent;color:var(--mu);padding:11px 14px;border-radius:8px;text-align:left;font-size:13px;font-weight:600;cursor:pointer}
-.nav-btn:hover{background:var(--card);color:var(--tx)}
-.nav-btn.active{background:rgba(231,111,60,.14);border-color:rgba(231,111,60,.35);color:var(--ac)}
+nav{
+  width:215px;flex-shrink:0;background:var(--side);border-right:1px solid var(--bd);
+  padding:12px 8px;display:flex;flex-direction:column;gap:4px
+}
+.sidebar-btn{
+  background:transparent;border:1px solid transparent;color:var(--mu);
+  padding:11px 14px;border-radius:8px;text-align:left;font-size:13px;
+  font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%
+}
+.sidebar-btn:hover{background:var(--card);color:var(--tx)}
+.sidebar-btn.active{
+  background:rgba(231,111,60,.14);border-color:rgba(231,111,60,.35);color:var(--ac)
+}
 .sp{flex:1}
-main{flex:1;height:100%;overflow-y:auto;min-width:0;background:#101113}
-.view{display:none;min-height:100%;padding:24px 28px}
-#view-map{padding:0;height:100%}
-.map-wrap{position:relative;width:100%;height:100%;min-height:400px;background:#0b0e14}
+main{flex:1;height:100%;overflow-y:auto;min-width:0;position:relative}
+
+/* ТАБЫ */
+.tab-content{display:none;min-height:100%;padding:24px 28px}
+#tab-map{padding:0;height:100%}
+
+.map-wrap{position:relative;width:100%;height:100%;min-height:450px;background:#090a0d}
 #map-canvas{display:block;width:100%;height:100%}
-.map-info{position:absolute;top:14px;left:14px;background:rgba(22,23,25,.94);border:1px solid var(--bd);border-radius:8px;padding:10px 13px;font-size:12px;line-height:1.7;pointer-events:none}
+.map-badge{
+  position:absolute;top:14px;left:14px;background:rgba(20,21,24,.92);
+  border:1px solid var(--bd);border-radius:8px;padding:10px 14px;font-size:12px;line-height:1.7
+}
 h1{font-size:20px;margin-bottom:6px}
 .sub{color:var(--mu);font-size:13px;margin-bottom:20px}
-.head-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:15px 19px;margin-bottom:10px;width:100%}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.card{
+  background:var(--card);border:1px solid var(--bd);border-radius:9px;
+  padding:15px 19px;margin-bottom:10px;width:100%
+}
 .row{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .left{display:flex;align-items:center;gap:14px;min-width:0}
-.ic{width:44px;height:44px;flex-shrink:0;border-radius:9px;background:#121316;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:var(--ac)}
-.t{font-weight:700;font-size:15px;margin-bottom:5px;color:#fff;word-break:break-word}
-.m{font-size:12px;color:var(--mu);line-height:1.7}
-.btn{background:var(--ac);color:#fff;border:0;border-radius:7px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.ic{
+  width:44px;height:44px;flex-shrink:0;border-radius:9px;background:#121316;
+  border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;
+  font-size:19px;font-weight:800;color:var(--ac)
+}
+.t{font-weight:700;font-size:15px;margin-bottom:4px;color:#fff;word-break:break-word}
+.m{font-size:12px;color:var(--mu);line-height:1.6}
+.btn{
+  background:var(--ac);color:#fff;border:0;border-radius:7px;
+  padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap
+}
 .btn:hover{filter:brightness(1.08)}
-.g{background:#26282e;border:1px solid #383b44;color:#dfe3ea}
-.sm{padding:7px 11px;font-size:12px}
-.inp{width:100%;background:#121315;border:1px solid var(--bd);color:#fff;padding:11px 13px;border-radius:7px;outline:none;font-size:14px}
+.btn-gray{background:#26282e;border:1px solid #383b44;color:#dfe3ea}
+.btn-sm{padding:6px 11px;font-size:12px}
+.inp{
+  width:100%;background:#121315;border:1px solid var(--bd);color:#fff;
+  padding:11px 13px;border-radius:7px;outline:none;font-size:14px
+}
 .inp:focus{border-color:var(--ac)}
 .searchbar{display:flex;gap:10px;margin-bottom:20px}
 .badge{padding:6px 11px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
@@ -49,29 +86,38 @@ h1{font-size:20px;margin-bottom:6px}
 .tm{color:var(--ac);background:rgba(231,111,60,.12);padding:2px 8px;border-radius:4px;font-weight:700}
 .sw{position:relative;width:48px;height:26px;flex-shrink:0;display:inline-block}
 .sw input{opacity:0;width:0;height:0}
-.sl{position:absolute;inset:0;background:#2b2d34;border-radius:20px;cursor:pointer;border:1px solid #3b3e47;transition:.2s}
-.sl:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sl{
+  position:absolute;inset:0;background:#2b2d34;border-radius:20px;cursor:pointer;
+  border:1px solid #3b3e47;transition:.2s
+}
+.sl:before{
+  content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;
+  background:#fff;border-radius:50%;transition:.2s
+}
 .sw input:checked+.sl{background:var(--ac);border-color:var(--ac)}
 .sw input:checked+.sl:before{transform:translateX(22px)}
 .box{width:min(580px,100%);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:20px}
 .f{margin-bottom:14px}
 .f label{display:block;font-size:12px;color:var(--mu);margin-bottom:6px}
 .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.lnk{font-size:12px;text-decoration:none;color:#d4d7de;background:#262830;border:1px solid #383b45;padding:7px 11px;border-radius:6px;cursor:pointer;display:inline-block}
+.lnk{
+  font-size:12px;text-decoration:none;color:#d4d7de;background:#262830;
+  border:1px solid #383b45;padding:7px 11px;border-radius:6px;cursor:pointer;display:inline-block
+}
 .lnk:hover{border-color:var(--ac);color:#fff}
-.empty{padding:32px;text-align:center;color:var(--mu);border:1px dashed #363944;border-radius:9px}
+.empty{padding:35px;text-align:center;color:var(--mu);border:1px dashed #363944;border-radius:9px}
 .cb{height:460px;background:var(--card);border:1px solid var(--bd);border-radius:9px;display:flex;flex-direction:column;overflow:hidden}
 .ms{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:9px}
 .msg{background:#131417;border:1px solid #25272e;border-radius:7px;padding:9px 12px;font-size:13px;max-width:80%}
 .me{align-self:flex-end;background:rgba(231,111,60,.15);border-color:rgba(231,111,60,.3)}
 .sn{font-size:11px;font-weight:800;color:var(--ac);margin-bottom:3px}
 .cbbar{padding:11px;background:#131417;border-top:1px solid var(--bd);display:flex;gap:10px}
-.mod{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:99}
-.mod.open{display:flex}
-.mw{width:410px;max-width:92vw;background:#1b1c20;border:1px solid var(--bd);border-radius:10px;padding:22px}
-.mw h3{margin-bottom:16px;font-size:16px}
-.ok-msg{font-size:12px;color:var(--gn);margin-left:12px}
-@media(max-width:800px){nav{width:155px}.row{flex-wrap:wrap}}
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;
+  align-items:center;justify-content:center;z-index:999
+}
+.modal-box{width:420px;max-width:92vw;background:#1b1c20;border:1px solid var(--bd);border-radius:10px;padding:22px}
+.modal-box h3{margin-bottom:16px;font-size:16px}
 </style>
 </head>
 <body>
@@ -82,405 +128,504 @@ h1{font-size:20px;margin-bottom:6px}
 </header>
 
 <div class="shell">
+  <!-- БОКОВОЕ МЕНЮ С ПРЯМЫМИ КЛИКАМИ -->
   <nav>
-    <button type="button" class="nav-btn active" data-tab="map">🗺️ Карта</button>
-    <button type="button" class="nav-btn" data-tab="devices">⚡ Устройства</button>
-    <button type="button" class="nav-btn" data-tab="events">🕒 События</button>
-    <button type="button" class="nav-btn" data-tab="search">🔍 Найти игрока</button>
-    <button type="button" class="nav-btn" data-tab="team">👥 Команда</button>
-    <button type="button" class="nav-btn" data-tab="chat">💬 Чат</button>
+    <button type="button" id="btn-map" class="sidebar-btn active" onclick="openTab('map')">🗺️ Карта</button>
+    <button type="button" id="btn-devices" class="sidebar-btn" onclick="openTab('devices')">⚡ Устройства</button>
+    <button type="button" id="btn-events" class="sidebar-btn" onclick="openTab('events')">🕒 События</button>
+    <button type="button" id="btn-search" class="sidebar-btn" onclick="openTab('search')">🔍 Найти игрока</button>
+    <button type="button" id="btn-team" class="sidebar-btn" onclick="openTab('team')">👥 Команда</button>
+    <button type="button" id="btn-chat" class="sidebar-btn" onclick="openTab('chat')">💬 Чат</button>
     <div class="sp"></div>
-    <button type="button" class="nav-btn" data-tab="settings">⚙️ Настройки</button>
+    <button type="button" id="btn-settings" class="sidebar-btn" onclick="openTab('settings')">⚙️ Настройки</button>
   </nav>
 
-  <main id="main-area">
-    <section id="view-map" class="view" style="display:block">
+  <main>
+    <!-- 1. КАРТА -->
+    <section id="view-map" class="tab-content" style="display:block;">
       <div class="map-wrap" id="map-wrap">
         <canvas id="map-canvas"></canvas>
-        <div class="map-info"><b>Rustoria.co — Main [EU]</b><br><span style="color:var(--mu)">Карта 4500 · База: G-14</span></div>
+        <div class="map-badge">
+          <b>Rustoria.co — Main [EU]</b><br>
+          <span style="color:var(--mu)">Размер карты: 4500 · База: G-14</span>
+        </div>
       </div>
     </section>
 
-    <section id="view-devices" class="view" style="display:none">
-      <div class="head-row" style="margin-bottom:6px">
-        <h1>⚡ Устройства</h1>
-        <button type="button" class="btn" id="btn-add-device">+ Добавить устройство</button>
+    <!-- 2. УСТРОЙСТВА -->
+    <section id="view-devices" class="tab-content" style="display:none;">
+      <div class="head-row">
+        <div>
+          <h1>⚡ Умные устройства</h1>
+          <div class="sub" style="margin-bottom:0">Управление турелями, дверями и сиренами базы</div>
+        </div>
+        <button type="button" class="btn" onclick="openAddDeviceModal()">+ Добавить устройство</button>
       </div>
-      <div class="sub">Умные переключатели с названиями и Entity ID. Сохраняются в браузере.</div>
       <div id="devices-list"></div>
     </section>
 
-    <section id="view-events" class="view" style="display:none">
+    <!-- 3. СОБЫТИЯ -->
+    <section id="view-events" class="tab-content" style="display:none;">
       <h1>🕒 События сервера</h1>
       <div class="sub">Точное время появления и количество прошедших минут</div>
       <div id="events-list"></div>
     </section>
 
-    <section id="view-search" class="view" style="display:none">
-      <h1>🔍 Поиск игроков</h1>
-      <div class="sub">Введите 17-значный SteamID64 — откроется строго одна карточка с этим ID</div>
+    <!-- 4. ПОИСК ИГРОКОВ -->
+    <section id="view-search" class="tab-content" style="display:none;">
+      <h1>🔍 Поиск игроков (BattleMetrics)</h1>
+      <div class="sub">Введите 17-значный SteamID64 — вернётся строго одна персональная карточка</div>
       <div class="searchbar">
-        <input id="search-input" class="inp" placeholder="Например: 76561199154002730">
-        <button type="button" class="btn" id="btn-search">Найти игрока</button>
+        <input id="search-input" class="inp" placeholder="Введите SteamID64 (например: 76561199154002730)" onkeydown="if(event.key==='Enter')executePlayerSearch()">
+        <button type="button" class="btn" onclick="executePlayerSearch()">Найти игрока</button>
       </div>
       <div id="search-results"></div>
     </section>
 
-    <section id="view-team" class="view" style="display:none">
-      <h1>👥 Команда</h1><div class="sub">Статус участников</div>
+    <!-- 5. КОМАНДА -->
+    <section id="view-team" class="tab-content" style="display:none;">
+      <h1>👥 Команда</h1>
+      <div class="sub">Статус участников вашей команды</div>
       <div class="card row"><div class="left"><div class="ic">●</div><div><div class="t">EGOR · Лидер</div><div class="m">HP 100/100 · G-14 (База)</div></div></div><span class="badge bon">В СЕТИ</span></div>
       <div class="card row"><div class="left"><div class="ic">●</div><div><div class="t">Alex_Rust</div><div class="m">HP 85/100 · M-8 (Нефтяная вышка)</div></div></div><span class="badge bon">В СЕТИ</span></div>
-      <div class="card row"><div class="left"><div class="ic">○</div><div><div class="t">Sanya_Sniper</div><div class="m">HP 0/100 · G-14</div></div></div><span class="badge bof">СПИТ</span></div>
+      <div class="card row"><div class="left"><div class="ic">○</div><div><div class="t">Sanya_Sniper</div><div class="m">HP 0/100 · G-14 (База)</div></div></div><span class="badge bof">СПИТ</span></div>
     </section>
 
-    <section id="view-chat" class="view" style="display:none">
-      <h1>💬 Командный чат</h1><div class="sub">Сообщения текущей сессии</div>
+    <!-- 6. ЧАТ -->
+    <section id="view-chat" class="tab-content" style="display:none;">
+      <h1>💬 Командный чат</h1>
+      <div class="sub">Чат текущей сессии</div>
       <div class="cb">
-        <div class="ms" id="chat-msgs"></div>
+        <div class="ms" id="chat-messages-box">
+          <div class="msg"><div class="sn">Alex_Rust</div>Залутал красную карточку, лечу на базу.</div>
+          <div class="msg me"><div class="sn">ВЫ</div>Принял, турели включены.</div>
+        </div>
         <div class="cbbar">
-          <input id="chat-input" class="inp" placeholder="Написать сообщение…">
-          <button type="button" class="btn" id="btn-chat-send">Отправить</button>
+          <input id="chat-input-text" class="inp" placeholder="Написать сообщение в чат…" onkeydown="if(event.key==='Enter')postChatMessage()">
+          <button type="button" class="btn" onclick="postChatMessage()">Отправить</button>
         </div>
       </div>
     </section>
 
-    <section id="view-settings" class="view" style="display:none">
-      <h1>⚙️ Настройки</h1><div class="sub">Параметры сопряжения Rust+</div>
+    <!-- 7. НАСТРОЙКИ -->
+    <section id="view-settings" class="tab-content" style="display:none;">
+      <h1>⚙️ Настройки сопряжения</h1>
+      <div class="sub">Сохраняются в вашем браузере</div>
       <div class="box">
-        <div class="f"><label>SteamID64</label><input id="set-steam" class="inp" placeholder="76561199154002730"></div>
-        <div class="f"><label>Player Token</label><input id="set-token" class="inp" placeholder="Токен Rust+"></div>
-        <button type="button" class="btn" id="btn-save-settings">Сохранить</button>
-        <span class="ok-msg" id="save-ok"></span>
+        <div class="f">
+          <label>SteamID64</label>
+          <input id="settings-steamid" class="inp" placeholder="76561199154002730">
+        </div>
+        <div class="f">
+          <label>Player Token</label>
+          <input id="settings-token" class="inp" placeholder="Токен из приложения Rust+">
+        </div>
+        <button type="button" class="btn" onclick="saveSettingsToStorage()">Сохранить настройки</button>
+        <span id="save-status-label" style="margin-left:12px;font-size:12px;color:var(--gn)"></span>
       </div>
     </section>
   </main>
 </div>
 
-<div class="mod" id="device-modal">
-  <div class="mw">
-    <h3 id="modal-title">Добавить устройство</h3>
-    <div class="f"><label>Название</label><input id="dev-name" class="inp" placeholder="Турели"></div>
-    <div class="f"><label>Тип</label><select id="dev-type" class="inp"><option value="switch">Переключатель</option><option value="alarm">Сирена</option></select></div>
-    <div class="f"><label>Entity ID</label><input id="dev-entity" class="inp" placeholder="7482910"></div>
-    <div class="row" style="justify-content:flex-end">
-      <button type="button" class="btn g" id="btn-modal-cancel">Отмена</button>
-      <button type="button" class="btn" id="btn-modal-save">Сохранить</button>
+<!-- МОДАЛКА УСТРОЙСТВ -->
+<div class="modal-overlay" id="device-modal">
+  <div class="modal-box">
+    <h3 id="modal-heading">Добавить переключатель</h3>
+    <div class="f">
+      <label>Название устройства</label>
+      <input id="m-dev-name" class="inp" placeholder="Например: Турели">
+    </div>
+    <div class="f">
+      <label>Тип</label>
+      <select id="m-dev-type" class="inp">
+        <option value="switch">Переключатель (Smart Switch)</option>
+        <option value="alarm">Сирена (Smart Alarm)</option>
+      </select>
+    </div>
+    <div class="f">
+      <label>Entity ID (необязательно)</label>
+      <input id="m-dev-entity" class="inp" placeholder="Например: 7482910">
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:16px">
+      <button type="button" class="btn btn-gray" onclick="closeDeviceModal()">Отмена</button>
+      <button type="button" class="btn" onclick="confirmSaveDevice()">Сохранить</button>
     </div>
   </div>
 </div>
 
 <script>
-/* Переключение вкладок — отдельный простой скрипт без зависимостей */
-(function () {
-  function show(name) {
-    var views = document.querySelectorAll('.view');
-    for (var i = 0; i < views.length; i++) {
-      var isCurrent = (views[i].id === 'view-' + name);
-      views[i].style.display = isCurrent ? 'block' : 'none';
-      if (isCurrent) views[i].classList.add('active');
-      else views[i].classList.remove('active');
-    }
-    var btns = document.querySelectorAll('.nav-btn[data-tab]');
-    for (var j = 0; j < btns.length; j++) {
-      var btnActive = (btns[j].getAttribute('data-tab') === name);
-      if (btnActive) btns[j].classList.add('active');
-      else btns[j].classList.remove('active');
-    }
-    if (name === 'map' && typeof window.drawRustMap === 'function') {
-      setTimeout(window.drawRustMap, 20);
+/* =========================================================
+   1. ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК (ГАРАНТИРОВАННОЕ СКРЫТИЕ КАРТЫ)
+   ========================================================= */
+function openTab(tabName) {
+  var tabs = ['map', 'devices', 'events', 'search', 'team', 'chat', 'settings'];
+
+  for (var i = 0; i < tabs.length; i++) {
+    var name = tabs[i];
+    var viewEl = document.getElementById('view-' + name);
+    var btnEl = document.getElementById('btn-' + name);
+
+    if (name === tabName) {
+      if (viewEl) viewEl.style.display = 'block';
+      if (btnEl) btnEl.classList.add('active');
+    } else {
+      if (viewEl) viewEl.style.display = 'none';
+      if (btnEl) btnEl.classList.remove('active');
     }
   }
-  var navBtns = document.querySelectorAll('.nav-btn[data-tab]');
-  for (var k = 0; k < navBtns.length; k++) {
-    navBtns[k].addEventListener('click', function (e) {
-      e.preventDefault();
-      show(this.getAttribute('data-tab'));
+
+  if (tabName === 'map') {
+    setTimeout(drawRustMap, 30);
+  }
+}
+
+/* =========================================================
+   2. УМНЫЕ УСТРОЙСТВА (HORIZONTAL ROWS)
+   ========================================================= */
+var STORAGE_KEY_DEVS = 'rustlink_user_devices';
+var userDevices = [];
+var currentEditingDevId = null;
+
+function loadUserDevices() {
+  var saved = localStorage.getItem(STORAGE_KEY_DEVS);
+  if (saved === null) {
+    userDevices = [{ id: 'dev-1', name: 'Турели базы', type: 'switch', active: true, entityId: '7482910' }];
+    saveUserDevices();
+  } else {
+    try {
+      userDevices = JSON.parse(saved) || [];
+    } catch(e) {
+      userDevices = [];
+    }
+  }
+  renderUserDevices();
+}
+
+function saveUserDevices() {
+  localStorage.setItem(STORAGE_KEY_DEVS, JSON.stringify(userDevices));
+}
+
+function renderUserDevices() {
+  var container = document.getElementById('devices-list');
+  if (!container) return;
+
+  if (!userDevices.length) {
+    container.innerHTML = '<div class="empty">Нет добавленных устройств. Нажмите «+ Добавить устройство».</div>';
+    return;
+  }
+
+  var html = '';
+  for (var i = 0; i < userDevices.length; i++) {
+    var d = userDevices[i];
+    html += '<div class="card row">' +
+      '<div class="left">' +
+        '<div class="ic">' + (d.type === 'alarm' ? '🚨' : '⚡') + '</div>' +
+        '<div>' +
+          '<div class="t">' + escapeHtml(d.name) + '</div>' +
+          '<div class="m">Entity ID: <b>' + escapeHtml(d.entityId || 'Не привязан') + '</b> · Состояние: <b style="color:' + (d.active ? 'var(--gn)' : 'var(--mu)') + '">' + (d.active ? 'ВКЛЮЧЕНО' : 'ВЫКЛЮЧЕНО') + '</b></div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:12px">' +
+        '<button type="button" class="btn btn-gray btn-sm" onclick="openEditDeviceModal(\'' + d.id + '\')">Изменить</button>' +
+        '<label class="sw"><input type="checkbox" ' + (d.active ? 'checked' : '') + ' onchange="toggleDeviceStatus(\'' + d.id + '\')"><span class="sl"></span></label>' +
+        '<button type="button" class="btn btn-gray btn-sm" style="color:var(--rd)" onclick="deleteUserDevice(\'' + d.id + '\')">Удалить</button>' +
+      '</div>' +
+    '</div>';
+  }
+  container.innerHTML = html;
+}
+
+function toggleDeviceStatus(devId) {
+  for (var i = 0; i < userDevices.length; i++) {
+    if (userDevices[i].id === devId) {
+      userDevices[i].active = !userDevices[i].active;
+      playBeepSound(userDevices[i].active);
+    }
+  }
+  saveUserDevices();
+  renderUserDevices();
+}
+
+function deleteUserDevice(devId) {
+  var remaining = [];
+  for (var i = 0; i < userDevices.length; i++) {
+    if (userDevices[i].id !== devId) remaining.push(userDevices[i]);
+  }
+  userDevices = remaining;
+  saveUserDevices();
+  renderUserDevices();
+}
+
+function openAddDeviceModal() {
+  currentEditingDevId = null;
+  document.getElementById('m-dev-name').value = '';
+  document.getElementById('m-dev-type').value = 'switch';
+  document.getElementById('m-dev-entity').value = '';
+  document.getElementById('modal-heading').textContent = 'Добавить переключатель';
+  document.getElementById('device-modal').style.display = 'flex';
+}
+
+function openEditDeviceModal(devId) {
+  for (var i = 0; i < userDevices.length; i++) {
+    if (userDevices[i].id === devId) {
+      currentEditingDevId = devId;
+      document.getElementById('m-dev-name').value = userDevices[i].name;
+      document.getElementById('m-dev-type').value = userDevices[i].type;
+      document.getElementById('m-dev-entity').value = userDevices[i].entityId || '';
+      document.getElementById('modal-heading').textContent = 'Изменить переключатель';
+      document.getElementById('device-modal').style.display = 'flex';
+    }
+  }
+}
+
+function closeDeviceModal() {
+  document.getElementById('device-modal').style.display = 'none';
+}
+
+function confirmSaveDevice() {
+  var name = document.getElementById('m-dev-name').value.trim() || 'Новое устройство';
+  var type = document.getElementById('m-dev-type').value;
+  var entity = document.getElementById('m-dev-entity').value.trim();
+
+  if (currentEditingDevId) {
+    for (var i = 0; i < userDevices.length; i++) {
+      if (userDevices[i].id === currentEditingDevId) {
+        userDevices[i].name = name;
+        userDevices[i].type = type;
+        userDevices[i].entityId = entity;
+      }
+    }
+  } else {
+    userDevices.push({
+      id: 'dev-' + Date.now(),
+      name: name,
+      type: type,
+      active: false,
+      entityId: entity
     });
   }
-  window.showView = show;
-})();
-</script>
 
-<script>
-(function () {
-  function esc(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  saveUserDevices();
+  renderUserDevices();
+  closeDeviceModal();
+}
+
+/* =========================================================
+   3. СОБЫТИЯ СЕРВЕРА (ТОЧНОЕ ВРЕМЯ И ПРОЙДЕННЫЕ МИНУТЫ)
+   ========================================================= */
+var trackedEvents = [
+  { id: 'cargo', name: 'Корабль (Cargo Ship)', icon: '🚢', startedAt: Date.now() - 14 * 60000 },
+  { id: 'heli', name: 'Патрульный вертолёт', icon: '🚁', startedAt: Date.now() - 32 * 60000 },
+  { id: 'rig', name: 'Большая нефтяная вышка', icon: '🛢️', startedAt: Date.now() - 58 * 60000 }
+];
+
+function formatTime(timestamp) {
+  var d = new Date(timestamp);
+  return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+}
+
+function renderServerEvents() {
+  var container = document.getElementById('events-list');
+  if (!container) return;
+
+  var html = '';
+  for (var i = 0; i < trackedEvents.length; i++) {
+    var ev = trackedEvents[i];
+    var minutes = Math.max(0, Math.floor((Date.now() - ev.startedAt) / 60000));
+    html += '<div class="card row">' +
+      '<div class="left">' +
+        '<div class="ic">' + ev.icon + '</div>' +
+        '<div>' +
+          '<div class="t">' + ev.name + '</div>' +
+          '<div class="m">Время появления: <span class="tm">' + formatTime(ev.startedAt) + '</span> · Прошло: <b>' + minutes + ' мин. назад</b></div>' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" class="btn btn-gray btn-sm" onclick="resetEventTimer(\'' + ev.id + '\')">⏱️ Началось сейчас</button>' +
+    '</div>';
+  }
+  container.innerHTML = html;
+}
+
+function resetEventTimer(eventId) {
+  for (var i = 0; i < trackedEvents.length; i++) {
+    if (trackedEvents[i].id === eventId) trackedEvents[i].startedAt = Date.now();
+  }
+  renderServerEvents();
+}
+
+setInterval(renderServerEvents, 30000);
+
+/* =========================================================
+   4. ПОИСК ИГРОКОВ (СТРОГО 1 КАРТОЧКА ДЛЯ STEAMID64)
+   ========================================================= */
+function executePlayerSearch() {
+  var query = document.getElementById('search-input').value.trim();
+  var resultBox = document.getElementById('search-results');
+  if (!resultBox) return;
+
+  if (!query) {
+    resultBox.innerHTML = '<div class="empty">Введите 17 цифр SteamID64 или никнейм игрока.</div>';
+    return;
   }
 
-  /* --- УСТРОЙСТВА --- */
-  var DKEY = 'rustlink_user_devices';
-  var devs = [];
-  var editId = null;
-  var modal = document.getElementById('device-modal');
+  var myCurrentSteamId = localStorage.getItem('rustlink_steamid') || '';
 
-  function loadDevices() {
-    var raw = localStorage.getItem(DKEY);
-    if (raw === null) {
-      devs = [{ id: 'dev-1', name: 'Турели', type: 'switch', active: false, entityId: '7482910' }];
-      saveDevices();
-    } else {
-      try {
-        var p = JSON.parse(raw);
-        devs = Array.isArray(p) ? p : [];
-      } catch (e) { devs = []; }
-    }
-    renderDevices();
+  if (/^\d{17}$/.test(query)) {
+    var isMe = (query === myCurrentSteamId);
+    resultBox.innerHTML =
+      '<div class="sub" style="margin-bottom:12px">Точный поиск по SteamID64 · Найдено профилей: <b style="color:#fff">1</b></div>' +
+      '<div class="card" style="border-color:' + (isMe ? 'var(--ac)' : 'var(--bd)') + '">' +
+        '<div class="row">' +
+          '<div class="left">' +
+            '<div class="ic">' + (isMe ? 'ВЫ' : 'ID') + '</div>' +
+            '<div>' +
+              '<div class="t">' + (isMe ? 'Ваш аккаунт Steam' : 'Профиль игрока') + (isMe ? ' <span style="color:var(--ac)">🌟 ТЕКУЩИЙ АККАУНТ</span>' : '') + '</div>' +
+              '<div class="m">SteamID64: <b style="color:#fff;font-family:monospace">' + query + '</b><br>Актуальные часы, текущий сервер и живой статус игрока:</div>' +
+              '<div class="links">' +
+                '<a class="lnk" href="https://steamcommunity.com/profiles/' + query + '" target="_blank" rel="noopener">🔗 Профиль Steam ↗</a>' +
+                '<a class="lnk" href="https://www.battlemetrics.com/players?filter%5Bsearch%5D=' + query + '" target="_blank" rel="noopener">📊 Живой статус в BattleMetrics ↗</a>' +
+                '<button type="button" class="lnk" onclick="assignMySteamId(\'' + query + '\')">📌 Сохранить в Настройки</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  } else {
+    resultBox.innerHTML =
+      '<div class="card">' +
+        '<div class="t">Поиск по никнейму «' + escapeHtml(query) + '»</div>' +
+        '<div class="m" style="margin-bottom:12px">Для получения точной карточки конкретного игрока введите его 17-значный SteamID64. Прямой поиск в базе серверов:</div>' +
+        '<a class="lnk" href="https://www.battlemetrics.com/players?filter%5Bsearch%5D=' + encodeURIComponent(query) + '" target="_blank" rel="noopener">📊 Открыть поиск «' + escapeHtml(query) + '» в BattleMetrics ↗</a>' +
+      '</div>';
+  }
+}
+
+function assignMySteamId(steamId) {
+  localStorage.setItem('rustlink_steamid', steamId);
+  var input = document.getElementById('settings-steamid');
+  if (input) input.value = steamId;
+  executePlayerSearch();
+}
+
+/* =========================================================
+   5. ЧАТ
+   ========================================================= */
+function postChatMessage() {
+  var input = document.getElementById('chat-input-text');
+  var text = input.value.trim();
+  if (!text) return;
+
+  var box = document.getElementById('chat-messages-box');
+  var div = document.createElement('div');
+  div.className = 'msg me';
+  div.innerHTML = '<div class="sn">ВЫ</div>' + escapeHtml(text);
+  box.appendChild(div);
+  input.value = '';
+  box.scrollTop = box.scrollHeight;
+}
+
+/* =========================================================
+   6. НАСТРОЙКИ
+   ========================================================= */
+function initSettingsInputs() {
+  var sid = localStorage.getItem('rustlink_steamid') || '76561199154002730';
+  var tok = localStorage.getItem('rustlink_token') || '';
+  var sInp = document.getElementById('settings-steamid');
+  var tInp = document.getElementById('settings-token');
+  if (sInp) sInp.value = sid;
+  if (tInp) tInp.value = tok;
+}
+
+function saveSettingsToStorage() {
+  var sInp = document.getElementById('settings-steamid');
+  var tInp = document.getElementById('settings-token');
+  if (sInp) localStorage.setItem('rustlink_steamid', sInp.value.trim());
+  if (tInp) localStorage.setItem('rustlink_token', tInp.value.trim());
+  var label = document.getElementById('save-status-label');
+  if (label) {
+    label.textContent = 'Сохранено ✓';
+    setTimeout(function(){ label.textContent = ''; }, 2500);
+  }
+}
+
+/* =========================================================
+   7. ЗВУК И КАРТА
+   ========================================================= */
+function playBeepSound(isOn) {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    var ctx = new AC();
+    var o = ctx.createOscillator(), g = ctx.createGain(), now = ctx.currentTime;
+    o.frequency.setValueAtTime(isOn ? 880 : 340, now);
+    o.frequency.exponentialRampToValueAtTime(isOn ? 1200 : 200, now + 0.08);
+    g.gain.setValueAtTime(0.1, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(now); o.stop(now + 0.11);
+  } catch(e) {}
+}
+
+function drawRustMap() {
+  var canvas = document.getElementById('map-canvas');
+  var wrap = document.getElementById('map-wrap');
+  if (!canvas || !wrap) return;
+
+  var w = wrap.clientWidth > 10 ? wrap.clientWidth : 800;
+  var h = wrap.clientHeight > 10 ? wrap.clientHeight : 600;
+  canvas.width = w; canvas.height = h;
+
+  var ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  ctx.fillStyle = '#0a0d14';
+  ctx.fillRect(0, 0, w, h);
+
+  var cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.42;
+
+  ctx.fillStyle = '#223028';
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  for (var i = 0; i <= 8; i++) {
+    ctx.beginPath(); ctx.moveTo(w * i / 8, 0); ctx.lineTo(w * i / 8, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, h * i / 8); ctx.lineTo(w, h * i / 8); ctx.stroke();
   }
 
-  function saveDevices() {
-    localStorage.setItem(DKEY, JSON.stringify(devs));
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.font = '12px monospace';
+  for (var j = 0; j < 8; j++) {
+    ctx.fillText('ABCDEFGH'.charAt(j), w * j / 8 + 8, 18);
+    ctx.fillText(String(j + 1), 8, h * j / 8 + 26);
   }
 
-  function renderDevices() {
-    var box = document.getElementById('devices-list');
-    if (!devs.length) {
-      box.innerHTML = '<div class="empty">Устройств нет. Нажмите «+ Добавить устройство».</div>';
-      return;
-    }
-    var html = '';
-    for (var i = 0; i < devs.length; i++) {
-      var d = devs[i];
-      html += '<div class="card row">' +
-        '<div class="left"><div class="ic">' + (d.type === 'alarm' ? '🚨' : '⚡') + '</div>' +
-        '<div><div class="t">' + esc(d.name) + '</div>' +
-        '<div class="m">Entity ID: <b>' + esc(d.entityId || '—') + '</b> · Состояние: <b style="color:' +
-        (d.active ? 'var(--gn)' : 'var(--mu)') + '">' + (d.active ? 'ВКЛЮЧЕНО' : 'ВЫКЛЮЧЕНО') + '</b></div></div></div>' +
-        '<div style="display:flex;align-items:center;gap:12px">' +
-        '<button type="button" class="btn g sm" data-act="edit" data-id="' + esc(d.id) + '">Изменить</button>' +
-        '<label class="sw"><input type="checkbox" data-act="toggle" data-id="' + esc(d.id) + '" ' + (d.active ? 'checked' : '') + '><span class="sl"></span></label>' +
-        '<button type="button" class="btn g sm" data-act="del" data-id="' + esc(d.id) + '" style="color:#ff6b5e">Удалить</button>' +
-        '</div></div>';
-    }
-    box.innerHTML = html;
-  }
+  var bx = cx + r * 0.35, by = cy + r * 0.18;
+  ctx.fillStyle = '#E76F3C';
+  ctx.beginPath(); ctx.arc(bx, by, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 13px Arial';
+  ctx.fillText('ВАША БАЗА · [G-14]', bx + 14, by + 5);
+}
 
-  function playClick() {
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      var ctx = new AC();
-      var o = ctx.createOscillator(), g = ctx.createGain(), n = ctx.currentTime;
-      o.frequency.setValueAtTime(880, n);
-      o.frequency.exponentialRampToValueAtTime(1200, n + 0.08);
-      g.gain.setValueAtTime(0.1, n);
-      g.gain.exponentialRampToValueAtTime(0.001, n + 0.1);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(n); o.stop(n + 0.11);
-    } catch (e) {}
-  }
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 
-  document.getElementById('devices-list').addEventListener('change', function (e) {
-    var id = e.target.getAttribute('data-id');
-    var act = e.target.getAttribute('data-act');
-    if (act !== 'toggle') return;
-    for (var i = 0; i < devs.length; i++) {
-      if (devs[i].id === id) devs[i].active = e.target.checked;
-    }
-    playClick();
-    saveDevices();
-    renderDevices();
-  });
+window.addEventListener('load', function() {
+  loadUserDevices();
+  renderServerEvents();
+  initSettingsInputs();
+  drawRustMap();
+});
 
-  document.getElementById('devices-list').addEventListener('click', function (e) {
-    var t = e.target;
-    while (t && t.tagName !== 'BUTTON') t = t.parentNode;
-    if (!t) return;
-    var act = t.getAttribute('data-act');
-    var id = t.getAttribute('data-id');
-    var i;
-    if (act === 'del') {
-      var next = [];
-      for (i = 0; i < devs.length; i++) if (devs[i].id !== id) next.push(devs[i]);
-      devs = next;
-      saveDevices(); renderDevices();
-    } else if (act === 'edit') {
-      for (i = 0; i < devs.length; i++) {
-        if (devs[i].id === id) {
-          editId = id;
-          document.getElementById('dev-name').value = devs[i].name;
-          document.getElementById('dev-type').value = devs[i].type;
-          document.getElementById('dev-entity').value = devs[i].entityId || '';
-          document.getElementById('modal-title').textContent = 'Изменить устройство';
-          modal.classList.add('open');
-        }
-      }
-    }
-  });
-
-  document.getElementById('btn-add-device').addEventListener('click', function () {
-    editId = null;
-    document.getElementById('dev-name').value = '';
-    document.getElementById('dev-type').value = 'switch';
-    document.getElementById('dev-entity').value = '';
-    document.getElementById('modal-title').textContent = 'Добавить устройство';
-    modal.classList.add('open');
-  });
-  document.getElementById('btn-modal-cancel').addEventListener('click', function () {
-    modal.classList.remove('open');
-  });
-  document.getElementById('btn-modal-save').addEventListener('click', function () {
-    var name = document.getElementById('dev-name').value.trim() || 'Новое устройство';
-    var type = document.getElementById('dev-type').value;
-    var ent = document.getElementById('dev-entity').value.trim();
-    if (editId) {
-      for (var i = 0; i < devs.length; i++) {
-        if (devs[i].id === editId) {
-          devs[i].name = name; devs[i].type = type; devs[i].entityId = ent;
-        }
-      }
-    } else {
-      devs.push({ id: 'dev-' + Date.now(), name: name, type: type, active: false, entityId: ent });
-    }
-    modal.classList.remove('open');
-    saveDevices(); renderDevices();
-  });
-
-  /* --- СОБЫТИЯ --- */
-  var evs = [
-    { id: 'c', name: 'Корабль (Cargo Ship)', ic: '🚢', t: Date.now() - 14 * 60000 },
-    { id: 'h', name: 'Патрульный вертолёт', ic: '🚁', t: Date.now() - 32 * 60000 },
-    { id: 'r', name: 'Большая нефтяная вышка', ic: '🛢️', t: Date.now() - 58 * 60000 }
-  ];
-  function clockStr(ts) {
-    var d = new Date(ts);
-    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-  }
-  function renderEvents() {
-    var html = '';
-    for (var i = 0; i < evs.length; i++) {
-      var e = evs[i];
-      var mins = Math.max(0, Math.floor((Date.now() - e.t) / 60000));
-      html += '<div class="card row"><div class="left"><div class="ic">' + e.ic + '</div><div>' +
-        '<div class="t">' + e.name + '</div>' +
-        '<div class="m">Появилось в: <span class="tm">' + clockStr(e.t) + '</span> · Прошло минут: <b>' + mins + ' мин.</b></div>' +
-        '</div></div><button type="button" class="btn g sm" data-ev="' + e.id + '">⏱️ Началось сейчас</button></div>';
-    }
-    document.getElementById('events-list').innerHTML = html;
-  }
-  document.getElementById('events-list').addEventListener('click', function (e) {
-    var id = e.target.getAttribute('data-ev');
-    if (!id) return;
-    for (var i = 0; i < evs.length; i++) if (evs[i].id === id) evs[i].t = Date.now();
-    renderEvents();
-  });
-  setInterval(renderEvents, 30000);
-
-  /* --- ПОИСК ИГРОКА (СТРОГО ОДНА КАРТОЧКА ДЛЯ STEAMID64) --- */
-  function runSearch() {
-    var q = document.getElementById('search-input').value.trim();
-    var box = document.getElementById('search-results');
-    if (!q) {
-      box.innerHTML = '<div class="empty">Введите SteamID64 из 17 цифр.</div>';
-      return;
-    }
-    var myId = localStorage.getItem('rustlink_steamid') || '';
-    if (/^\d{17}$/.test(q)) {
-      var mine = (q === myId);
-      box.innerHTML =
-        '<div class="sub" style="margin-bottom:12px">Точный поиск по SteamID64 · Результатов: <b style="color:#fff">1</b></div>' +
-        '<div class="card" style="border-color:' + (mine ? 'var(--ac)' : 'var(--bd)') + '">' +
-        '<div class="row"><div class="left"><div class="ic">' + (mine ? 'ВЫ' : 'ID') + '</div><div>' +
-        '<div class="t">' + (mine ? 'Ваш аккаунт Steam' : 'Профиль игрока') +
-        (mine ? ' · <span style="color:var(--ac)">🌟 ВАШ АККАУНТ</span>' : '') + '</div>' +
-        '<div class="m">SteamID64: <b style="color:#fff;font-family:monospace">' + q + '</b><br>' +
-        'Точные текущие часы, сервер и статус «в сети» открываются по кнопке BattleMetrics ниже:</div>' +
-        '<div class="links">' +
-        '<a class="lnk" href="https://steamcommunity.com/profiles/' + q + '" target="_blank" rel="noopener">🔗 Профиль Steam ↗</a>' +
-        '<a class="lnk" href="https://www.battlemetrics.com/players?filter%5Bsearch%5D=' + q + '" target="_blank" rel="noopener">📊 BattleMetrics ↗</a>' +
-        '<button type="button" class="lnk" id="btn-bind-steam">📌 Сохранить как мой SteamID</button>' +
-        '</div></div></div></div>';
-      document.getElementById('btn-bind-steam').addEventListener('click', function () {
-        localStorage.setItem('rustlink_steamid', q);
-        document.getElementById('set-steam').value = q;
-        runSearch();
-      });
-    } else {
-      box.innerHTML = '<div class="card"><div class="t">Для точного поиска нужен SteamID64 (17 цифр)</div>' +
-        '<div class="m" style="margin-bottom:10px">Чтобы не показывать выдуманные профили, проверка по нику идёт сразу через BattleMetrics:</div>' +
-        '<a class="lnk" href="https://www.battlemetrics.com/players?filter%5Bsearch%5D=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">📊 Найти «' + esc(q) + '» в BattleMetrics ↗</a></div>';
-    }
-  }
-  document.getElementById('btn-search').addEventListener('click', runSearch);
-  document.getElementById('search-input').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') runSearch();
-  });
-
-  /* --- ЧАТ --- */
-  function addMsg(sender, text, isMe) {
-    var box = document.getElementById('chat-msgs');
-    var div = document.createElement('div');
-    div.className = 'msg' + (isMe ? ' me' : '');
-    var sn = document.createElement('div');
-    sn.className = 'sn';
-    sn.textContent = sender;
-    div.appendChild(sn);
-    div.appendChild(document.createTextNode(text));
-    box.appendChild(div);
-    box.scrollTop = box.scrollHeight;
-  }
-  function sendChat() {
-    var inp = document.getElementById('chat-input');
-    var v = inp.value.trim();
-    if (!v) return;
-    addMsg('ВЫ', v, true);
-    inp.value = '';
-  }
-  document.getElementById('btn-chat-send').addEventListener('click', sendChat);
-  document.getElementById('chat-input').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') sendChat();
-  });
-  addMsg('Alex_Rust', 'Залутал красную карту, еду на базу.', false);
-
-  /* --- НАСТРОЙКИ --- */
-  document.getElementById('set-steam').value = localStorage.getItem('rustlink_steamid') || '';
-  document.getElementById('set-token').value = localStorage.getItem('rustlink_token') || '';
-  document.getElementById('btn-save-settings').addEventListener('click', function () {
-    localStorage.setItem('rustlink_steamid', document.getElementById('set-steam').value.trim());
-    localStorage.setItem('rustlink_token', document.getElementById('set-token').value.trim());
-    document.getElementById('save-ok').textContent = 'Сохранено ✓';
-    setTimeout(function () { document.getElementById('save-ok').textContent = ''; }, 2500);
-  });
-
-  /* --- КАРТА --- */
-  window.drawRustMap = function () {
-    var cv = document.getElementById('map-canvas');
-    var wrap = document.getElementById('map-wrap');
-    if (!cv || !wrap) return;
-    var W = wrap.clientWidth > 10 ? wrap.clientWidth : 900;
-    var H = wrap.clientHeight > 10 ? wrap.clientHeight : 600;
-    cv.width = W; cv.height = H;
-    var c = cv.getContext('2d');
-    if (!c) return;
-    c.fillStyle = '#0b1018'; c.fillRect(0, 0, W, H);
-    var cx = W / 2, cy = H / 2, r = Math.min(W, H) * 0.4;
-    c.fillStyle = '#223028';
-    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = 'rgba(255,255,255,0.07)';
-    for (var i = 0; i <= 8; i++) {
-      c.beginPath(); c.moveTo(W * i / 8, 0); c.lineTo(W * i / 8, H); c.stroke();
-      c.beginPath(); c.moveTo(0, H * i / 8); c.lineTo(W, H * i / 8); c.stroke();
-    }
-    c.fillStyle = 'rgba(255,255,255,0.45)';
-    c.font = '12px monospace';
-    for (var j = 0; j < 8; j++) {
-      c.fillText('ABCDEFGH'.charAt(j), W * j / 8 + 8, 18);
-      c.fillText(String(j + 1), 8, H * j / 8 + 28);
-    }
-    c.fillStyle = '#E76F3C';
-    c.beginPath(); c.arc(cx + r * 0.35, cy + r * 0.2, 8, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#ffffff'; c.font = 'bold 13px Arial';
-    c.fillText('ВАША БАЗА · G-14', cx + r * 0.35 + 14, cy + r * 0.2 + 5);
-  };
-
-  loadDevices();
-  renderEvents();
-  window.drawRustMap();
-  window.addEventListener('resize', function () {
-    if (document.getElementById('view-map').style.display !== 'none') window.drawRustMap();
-  });
-})();
+window.addEventListener('resize', function() {
+  var mapTab = document.getElementById('view-map');
+  if (mapTab && mapTab.style.display !== 'none') drawRustMap();
+});
 </script>
 </body>
 </html>
